@@ -1,0 +1,43 @@
+---
+argument_specs:
+  main:
+    short_description: Keep a host without swap from freezing when memory runs out
+    description:
+      - Sets up compressed swap in RAM (zram) and earlyoom, which kills the
+        biggest process before the kernel starts thrashing.
+      - Debian and Ubuntu. Needs root (become).
+    options:
+      memory_guard_zram_enabled:
+        type: bool
+        description: Set up swap on zram. When false, removes the role's zram and sysctl settings.
+      memory_guard_zram_size:
+        type: str
+        description: zram-generator size expression; C(ram) is the RAM size in MiB.
+      memory_guard_zram_algorithm:
+        type: str
+        description: Compression algorithm, such as zstd, lz4 or lzo-rle.
+      memory_guard_zram_priority:
+        type: int
+        description: Swap priority of the zram device, above any disk swap.
+      memory_guard_zram_sysctl:
+        type: dict
+        description: Kernel settings applied while zram is on.
+      memory_guard_earlyoom_enabled:
+        type: bool
+        description: Install and run earlyoom. When false, stops and disables it.
+      memory_guard_earlyoom_mem_percent:
+        type: int
+        description: Act when available memory falls below this percentage.
+      memory_guard_earlyoom_swap_percent:
+        type: int
+        description: And free swap falls below this percentage.
+      memory_guard_earlyoom_prefer:
+        type: str
+        description: Regex of process names to kill first. No spaces or quotes.
+      memory_guard_earlyoom_avoid:
+        type: str
+        description: Regex of process names to kill last. No spaces or quotes.
+      memory_guard_earlyoom_extra_args:
+        type: list
+        elements: str
+        description: More earlyoom flags, one per item.

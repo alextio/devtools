@@ -1,0 +1,42 @@
+---
+# In a container the role writes zram and sysctl settings without applying
+# them, so verify checks the files, and that earlyoom runs with the
+# arguments it was given.
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the zram device's configuration
+      ansible.builtin.slurp:
+        src: /etc/systemd/zram-generator.conf
+      register: memory_guard_verify_zram
+
+    - name: Check the zram device's configuration
+      ansible.builtin.assert:
+        that:
+          - "'zram-size = min(ram / 2, 8192)' in memory_guard_verify_zram.content | b64decode"
+          - "'compression-algorithm = zstd' in memory_guard_verify_zram.content | b64decode"
+
+    - name: Read the swap tuning
+      ansible.builtin.slurp:
+        src: /etc/sysctl.d/99-memory-guard.conf
+      register: memory_guard_verify_sysctl
+
+    - name: Check the swap tuning
+      ansible.builtin.assert:
+        that:
+          - "'vm.swappiness = 180' in memory_guard_verify_sysctl.content | b64decode"
+          - "'vm.page-cluster = 0' in memory_guard_verify_sysctl.content | b64decode"
+
+    - name: Read earlyoom's command line
+      ansible.builtin.shell: tr '\0' '\n' < /proc/"$(systemctl show -p MainPID --value earlyoom)"/cmdline
+      register: memory_guard_verify_earlyoom
+      changed_when: false
+
+    - name: Check earlyoom runs with the role's arguments
+      ansible.builtin.assert:
+        that:
+          - memory_guard_verify_earlyoom.stdout_lines[1:] == expected
+      vars:
+        expected: [-m, "10", -s, "10", --prefer, (^|/)(node|tsc)$, --avoid, ^(sshd|systemd)$]

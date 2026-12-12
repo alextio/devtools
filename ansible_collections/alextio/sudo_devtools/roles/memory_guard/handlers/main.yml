@@ -1,0 +1,35 @@
+---
+# The generator turns the config into the unit, so reload first.
+- name: Restart zram
+  ansible.builtin.systemd_service:
+    name: "{{ memory_guard_zram_unit }}"
+    state: restarted
+    daemon_reload: true
+  when: not (memory_guard_in_container or ansible_check_mode)
+
+# Swaps the device off; it stays off once the config is gone. Ignores a
+# host where the unit never existed.
+- name: Stop zram
+  ansible.builtin.systemd_service:
+    name: "{{ memory_guard_zram_unit }}"
+    state: stopped
+    daemon_reload: true
+  when: not (memory_guard_in_container or ansible_check_mode)
+  failed_when: false
+
+- name: Apply sysctls
+  ansible.builtin.command: sysctl --load {{ memory_guard_sysctl_file }}
+  changed_when: true
+  when: not memory_guard_in_container
+
+# Puts back the values the other sysctl.d files set.
+- name: Reload all sysctls
+  ansible.builtin.command: sysctl --system
+  changed_when: true
+  when: not memory_guard_in_container
+
+- name: Restart earlyoom
+  ansible.builtin.systemd_service:
+    name: earlyoom
+    state: restarted
+  when: not ansible_check_mode
