@@ -1,0 +1,12 @@
+---
+argument_specs:
+  main:
+    short_description: Install and start the QEMU guest agent
+    description:
+      - Installs qemu-guest-agent, which lets the hypervisor (Proxmox)
+        read the VM's IP addresses, freeze its filesystems for consistent
+        backups and shut it down cleanly.
+      - Starts the agent when the VM has its virtio port, that is when the
+        guest agent option is on for the VM. Otherwise it only installs it.
+      - Debian and Ubuntu. Needs root (become).
+    options: {}

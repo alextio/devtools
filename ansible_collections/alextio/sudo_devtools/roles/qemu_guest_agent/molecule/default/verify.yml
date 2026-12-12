@@ -1,0 +1,23 @@
+---
+# A container has no virtio port, so the role only installs the agent.
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+
+    - name: Check the guest agent is installed
+      ansible.builtin.assert:
+        that: "'qemu-guest-agent' in ansible_facts.packages"
+
+    - name: Read the guest agent's state
+      ansible.builtin.command: systemctl is-active qemu-guest-agent
+      register: qemu_guest_agent_verify
+      changed_when: false
+      failed_when: false
+
+    - name: Check it didn't start without its port
+      ansible.builtin.assert:
+        that: qemu_guest_agent_verify.stdout != 'active'

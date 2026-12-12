@@ -1,0 +1,5 @@
+---
+# Users whose systemd user services run without a login session, and
+# users to turn that off for. The users must exist.
+user_linger_enabled: []
+user_linger_disabled: []

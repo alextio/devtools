@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Install and remove apt packages
+    description:
+      - Debian and Ubuntu. Needs root (become).
+    options:
+      base_packages_install:
+        type: list
+        elements: str
+        description: Packages to install.
+      base_packages_remove:
+        type: list
+        elements: str
+        description: Packages to remove (not purge).
+      base_packages_cache_valid_time:
+        type: int
+        description: Seconds the apt cache stays fresh before the role updates it.
