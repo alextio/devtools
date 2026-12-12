@@ -12,12 +12,9 @@
       ansible.builtin.assert:
         that: "'qemu-guest-agent' in ansible_facts.packages"
 
-    - name: Read the guest agent's state
-      ansible.builtin.command: systemctl is-active qemu-guest-agent
-      register: qemu_guest_agent_verify
-      changed_when: false
-      failed_when: false
+    - name: Read the services' states
+      ansible.builtin.service_facts:
 
     - name: Check it didn't start without its port
       ansible.builtin.assert:
-        that: qemu_guest_agent_verify.stdout != 'active'
+        that: ansible_facts.services['qemu-guest-agent.service'].state | default('') != 'running'
