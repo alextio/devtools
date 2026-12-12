@@ -1,0 +1,15 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+
+    - name: Check the packages are installed and removed
+      ansible.builtin.assert:
+        that:
+          - "'jq' in ansible_facts.packages"
+          - "'tree' in ansible_facts.packages"
+          - "'nano' not in ansible_facts.packages"

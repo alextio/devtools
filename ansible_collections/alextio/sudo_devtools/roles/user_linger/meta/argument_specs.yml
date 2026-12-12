@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Let users' systemd services run without a login
+    description:
+      - Runs C(loginctl enable-linger) for each user in user_linger_enabled,
+        so their systemd user services start at boot and keep running
+        after they log out, and C(disable-linger) for user_linger_disabled.
+      - Linux with systemd-logind. Needs root (become).
+    options:
+      user_linger_enabled:
+        type: list
+        elements: str
+        description: Users to turn lingering on for. They must exist.
+      user_linger_disabled:
+        type: list
+        elements: str
+        description: Users to turn lingering off for.

@@ -1,0 +1,4 @@
+---
+# The virtio serial port the hypervisor adds when the guest agent option
+# is on (Proxmox: Options > QEMU Guest Agent). The service binds to it.
+qemu_guest_agent_port: /dev/virtio-ports/org.qemu.guest_agent.0

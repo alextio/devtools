@@ -1,0 +1,16 @@
+---
+# molecule/prepare.yml already turns lingering on for tester, so this
+# turns it off for tester and on for a new user.
+- name: Converge
+  hosts: all
+  become: true
+  pre_tasks:
+    - name: Create a user to linger
+      ansible.builtin.user:
+        name: lingerer
+        shell: /bin/bash
+  roles:
+    - role: alextio.sudo_devtools.user_linger
+      vars:
+        user_linger_enabled: [lingerer]
+        user_linger_disabled: [tester]

@@ -1,0 +1,6 @@
+---
+# apt packages to install, and to remove (not purge).
+base_packages_install: []
+base_packages_remove: []
+# Seconds an apt cache stays fresh before the role updates it.
+base_packages_cache_valid_time: 3600

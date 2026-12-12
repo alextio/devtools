@@ -1,0 +1,9 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: alextio.sudo_devtools.base_packages
+      vars:
+        base_packages_install: [jq, tree]
+        base_packages_remove: [nano]

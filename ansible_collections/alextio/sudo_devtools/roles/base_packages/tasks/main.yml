@@ -1,0 +1,13 @@
+---
+- name: Install packages
+  ansible.builtin.apt:
+    name: "{{ base_packages_install }}"
+    update_cache: true
+    cache_valid_time: "{{ base_packages_cache_valid_time }}"
+  when: base_packages_install | length > 0
+
+- name: Remove packages
+  ansible.builtin.apt:
+    name: "{{ base_packages_remove }}"
+    state: absent
+  when: base_packages_remove | length > 0

@@ -1,0 +1,14 @@
+---
+# logind keeps one file per lingering user; `creates`/`removes` make the
+# commands idempotent and let check mode report what would change.
+- name: Turn lingering on
+  ansible.builtin.command: loginctl enable-linger {{ item }}
+  args:
+    creates: /var/lib/systemd/linger/{{ item }}
+  loop: "{{ user_linger_enabled }}"
+
+- name: Turn lingering off
+  ansible.builtin.command: loginctl disable-linger {{ item }}
+  args:
+    removes: /var/lib/systemd/linger/{{ item }}
+  loop: "{{ user_linger_disabled }}"

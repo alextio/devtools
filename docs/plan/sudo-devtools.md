@@ -65,8 +65,8 @@ symlinks and no special checkout path in CI.
    - After merge, release-please opens a PR for `sudo_devtools 0.1.0`
      only. Merging it creates the Galaxy collection
      `alextio.sudo_devtools`; the existing namespace API key covers it.
-3. **More sudo roles, one PR each:** `base_packages`, `user_linger`,
-   `qemu_guest_agent`.
+3. **More sudo roles (#30, one PR for the three):** `base_packages`,
+   `user_linger`, `qemu_guest_agent`.
 4. **Homelab (my-homelab issue):** add `alextio.sudo_devtools` to
    `requirements.yml`, and use `memory_guard` in the dev-server playbook
    with `become: true`.
