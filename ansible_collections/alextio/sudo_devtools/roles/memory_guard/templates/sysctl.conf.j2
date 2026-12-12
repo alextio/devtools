@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# Swap tuning for zram (alextio.sudo_devtools.memory_guard).
+{% for key, value in memory_guard_zram_sysctl | dictsort %}
+{{ key }} = {{ value }}
+{% endfor %}

@@ -1,0 +1,14 @@
+---
+- name: Check the earlyoom arguments survive systemd's word splitting
+  ansible.builtin.assert:
+    that: memory_guard_earlyoom_args | select('search', '[\s"\x27]') | list | length == 0
+    fail_msg: >-
+      earlyoom arguments can't contain spaces or quotes (systemd splits
+      EARLYOOM_ARGS at whitespace): {{ memory_guard_earlyoom_args }}
+    quiet: true
+
+- name: Set up swap on zram
+  ansible.builtin.import_tasks: zram.yml
+
+- name: Set up earlyoom
+  ansible.builtin.import_tasks: earlyoom.yml

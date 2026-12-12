@@ -1,0 +1,9 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: alextio.sudo_devtools.memory_guard
+      vars:
+        memory_guard_earlyoom_prefer: (^|/)(node|tsc)$
+        memory_guard_earlyoom_avoid: ^(sshd|systemd)$

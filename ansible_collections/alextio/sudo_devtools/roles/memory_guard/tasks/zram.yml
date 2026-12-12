@@ -1,0 +1,46 @@
+---
+- name: Install zram-generator
+  ansible.builtin.apt:
+    name: systemd-zram-generator
+    update_cache: true
+    cache_valid_time: 3600
+  when: memory_guard_zram_enabled
+
+- name: Configure the zram device
+  ansible.builtin.template:
+    src: zram-generator.conf.j2
+    dest: "{{ memory_guard_zram_config }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: memory_guard_zram_enabled
+  notify: Restart zram
+
+- name: Remove the zram device's configuration
+  ansible.builtin.file:
+    path: "{{ memory_guard_zram_config }}"
+    state: absent
+  when: not memory_guard_zram_enabled
+  notify: Stop zram
+
+- name: Tune swap for zram
+  ansible.builtin.template:
+    src: sysctl.conf.j2
+    dest: "{{ memory_guard_sysctl_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: memory_guard_zram_enabled
+  notify: Apply sysctls
+
+- name: Remove the swap tuning
+  ansible.builtin.file:
+    path: "{{ memory_guard_sysctl_file }}"
+    state: absent
+  when: not memory_guard_zram_enabled
+  notify: Reload all sysctls
+
+- name: Say why zram isn't turned on here
+  ansible.builtin.debug:
+    msg: In a container; zram and the sysctls are written but not applied.
+  when: memory_guard_zram_enabled and memory_guard_in_container

@@ -1,0 +1,26 @@
+---
+# Compressed swap in RAM (systemd-zram-generator).
+memory_guard_zram_enabled: true
+# A zram-generator expression; `ram` is the RAM size in MiB.
+memory_guard_zram_size: "min(ram / 2, 8192)"
+memory_guard_zram_algorithm: zstd
+memory_guard_zram_priority: 100
+# Applied only while zram is on: swap to zram early, read one page at a
+# time (zram has no seek cost) and keep reclaim from stalling.
+memory_guard_zram_sysctl:
+  vm.swappiness: 180
+  vm.page-cluster: 0
+  vm.watermark_boost_factor: 0
+  vm.watermark_scale_factor: 125
+
+# earlyoom: kills the process with the highest oom_score once free memory
+# and free swap are both below these percentages.
+memory_guard_earlyoom_enabled: true
+memory_guard_earlyoom_mem_percent: 10
+memory_guard_earlyoom_swap_percent: 10
+# Regexes on process names, matched against /proc/<pid>/comm. No spaces
+# or quotes: systemd splits EARLYOOM_ARGS at whitespace.
+memory_guard_earlyoom_prefer: ""
+memory_guard_earlyoom_avoid: ""
+# More earlyoom flags, one per item, e.g. ["--report", "3600"].
+memory_guard_earlyoom_extra_args: []

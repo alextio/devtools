@@ -6,9 +6,17 @@ Ansible collections, each published to Galaxy on its own:
   user, without sudo, from pinned and checksum-verified release files.
   Users and the shell setup the roles expect are in its
   [README.md](ansible_collections/alextio/user_devtools/README.md).
+- `alextio.sudo_devtools`: roles that need root (`become: true`), for
+  Debian and Ubuntu. Its
+  [README.md](ansible_collections/alextio/sudo_devtools/README.md) says
+  how its defaults differ.
 
-The rules below are for `user_devtools`; a collection whose roles need
-root says how it differs in its own README.
+The rules below are written for `user_devtools`. In `sudo_devtools`,
+"no sudo" and the PATH rule don't apply, and neither does `release_install`
+(packages come from apt). Every other rule does: check mode on a fresh
+host, role-prefixed variables, argument specs, lint, no hardcoded
+secrets. Also: inside a container, a `sudo_devtools` role doesn't apply
+kernel settings (sysctls, modules), since they belong to the host.
 
 ## Layout
 

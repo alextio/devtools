@@ -1,0 +1,6 @@
+# {{ ansible_managed }}
+# Swap on zram, made at boot by systemd-zram-generator.
+[zram0]
+zram-size = {{ memory_guard_zram_size }}
+compression-algorithm = {{ memory_guard_zram_algorithm }}
+swap-priority = {{ memory_guard_zram_priority }}

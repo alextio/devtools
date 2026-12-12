@@ -1,0 +1,22 @@
+---
+namespace: alextio
+name: sudo_devtools
+version: 0.0.0  # x-release-please-version
+readme: README.md
+authors:
+  - alextio (https://github.com/alextio)
+description: >-
+  Set up development machines where it needs root: memory protection and
+  other system settings.
+license:
+  - MIT
+tags: [tools, development, linux, system]
+dependencies: {}
+repository: https://github.com/alextio/devtools
+issues: https://github.com/alextio/devtools/issues
+# Repo tooling (CI, Molecule settings, scripts) lives at the repo root,
+# outside this folder, so only the per-role tests need ignoring here.
+build_ignore:
+  - .ansible
+  - "*.tar.gz"
+  - roles/*/molecule

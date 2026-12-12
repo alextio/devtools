@@ -1,0 +1,17 @@
+---
+# Containers share the host's kernel: they can't load zram, and vm.*
+# sysctls would change the host. The role writes the files there but
+# doesn't apply them.
+memory_guard_in_container: >-
+  {{ ansible_facts['virtualization_role'] | default('') == 'guest'
+     and ansible_facts['virtualization_type'] | default('')
+     in ['container', 'docker', 'podman', 'containerd', 'lxc', 'systemd-nspawn', 'wsl'] }}
+memory_guard_zram_unit: systemd-zram-setup@zram0.service
+memory_guard_zram_config: /etc/systemd/zram-generator.conf
+memory_guard_sysctl_file: /etc/sysctl.d/99-memory-guard.conf
+memory_guard_earlyoom_args: >-
+  {{ ['-m', memory_guard_earlyoom_mem_percent | string,
+      '-s', memory_guard_earlyoom_swap_percent | string]
+     + (['--prefer', memory_guard_earlyoom_prefer] if memory_guard_earlyoom_prefer else [])
+     + (['--avoid', memory_guard_earlyoom_avoid] if memory_guard_earlyoom_avoid else [])
+     + memory_guard_earlyoom_extra_args }}
