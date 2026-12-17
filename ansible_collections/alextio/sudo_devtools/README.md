@@ -36,6 +36,7 @@ Every role needs root: run the play with `become: true`.
 | Role | What it does |
 |------|--------------|
 | [`base_packages`](roles/base_packages) | Installs and removes apt packages |
+| [`chromium_deps`](roles/chromium_deps) | Installs the libraries headless Chromium needs, for browsers Playwright or Puppeteer download per user |
 | [`memory_guard`](roles/memory_guard) | Swap on zram and earlyoom, so a host without swap kills the biggest process instead of freezing |
 | [`qemu_guest_agent`](roles/qemu_guest_agent) | Installs the QEMU guest agent and starts it in a VM that has the agent's port |
 | [`user_linger`](roles/user_linger) | Lets users' systemd user services run without a login (`loginctl enable-linger`) |

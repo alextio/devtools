@@ -1,0 +1,8 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: alextio.sudo_devtools.chromium_deps
+      vars:
+        chromium_deps_extra: [fonts-noto-color-emoji]
