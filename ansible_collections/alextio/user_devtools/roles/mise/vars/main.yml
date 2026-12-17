@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+mise_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+# The Linux builds are the static (musl) ones.
+mise_asset: >-
+  {{ {'linux_x86_64': 'linux-x64-musl', 'linux_aarch64': 'linux-arm64-musl', 'darwin_x86_64': 'macos-x64', 'darwin_arm64': 'macos-arm64'}[mise_target] }}
+mise_url: https://github.com/jdx/mise/releases/download/v{{ mise_version }}/mise-v{{ mise_version }}-{{ mise_asset }}
