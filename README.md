@@ -50,13 +50,13 @@ playbook and the commands to run them
 ([User Devtools](ansible_collections/alextio/user_devtools/README.md#example),
 [Sudo Devtools](ansible_collections/alextio/sudo_devtools/README.md#example)).
 
-## Quick start
+## Example playbook
 
-A whole development host is two plays: the machine as root, then the
-tools as the user who gets them.
+Below is an example playbook with two plays. The first play uses
+`sudo_devtools` and the second play uses `user_devtools`.
 
 ```yaml
-- name: Machine setup
+- name: Install git and tmux, protect against running out of memory, and keep dev's services running (needs sudo)
   hosts: dev_servers
   become: true
   roles:
@@ -68,7 +68,7 @@ tools as the user who gets them.
       vars:
         user_linger_enabled: [dev]
 
-- name: Developer tools
+- name: Install the GitHub CLI, kubectl and Claude Code into dev's home directory
   hosts: dev_servers
   remote_user: dev
   roles:
@@ -77,11 +77,41 @@ tools as the user who gets them.
     - role: alextio.user_devtools.claude_code
 ```
 
-No root on the machine? Run only the second play. The `user_devtools`
-roles link their commands into `~/.local/bin` and don't touch your rc
-files, so add its
-[shell setup](ansible_collections/alextio/user_devtools/README.md#shell-setup)
-to your `~/.bashrc` once.
+No root on the machine? Run only the second play: nothing in
+`user_devtools` needs sudo.
+
+### Put the tools on your PATH
+
+The `user_devtools` roles put every command they install in
+`~/.local/bin`, and a few (`go`, `nodejs`, `pnpm`) also write a small
+script to `~/.config/shell.d/`. They never edit your shell's startup
+file, so until you tell your shell where to look, a command like `gh`
+won't be found after the play finishes.
+
+Once, as the user who got the tools (`dev` above), add these lines to
+the end of `~/.bashrc`:
+
+```sh
+[ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+export PATH="$HOME/.local/bin:$PATH"
+for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
+```
+
+- The first line turns on tab completion, including for the commands
+  the roles install.
+- The second puts `~/.local/bin` on your `PATH`.
+- The third loads the scripts in `~/.config/shell.d/`, which set up
+  Go, Node.js and pnpm.
+
+On zsh, put the last two lines in `~/.zshrc` instead. Then open a new
+terminal, or run `source ~/.bashrc`, and check that the tools are found:
+
+```sh
+command -v gh kubectl claude
+```
+
+Every role adds to these same two folders, so you only do this once,
+however many roles you run later.
 
 ## Collections
 
