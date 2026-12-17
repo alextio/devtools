@@ -1,0 +1,14 @@
+---
+# renovate: datasource=github-releases depName=jdx/mise
+mise_version: "2026.12.10"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+mise_sha256:
+  linux_x86_64: "c8e14b5921c56735417a9d9b5e54f18d829f26905a142d3584a7dace80b21b98"
+  linux_aarch64: "082f139671d9595461e7c26f2847b076c55b58823d539265da9aaa85a4e962ad"
+  darwin_x86_64: "02bd066fbe60b07f11aa8271476b9c4a912150f5277f78431776daeb543055ce"
+  darwin_arm64: "381a5f05f3ad9c93f36a7c89fd9cbfdb30842b9522ac90c9133552afe3b2390b"
+# mise sends no telemetry, but by default it asks mise-versions.jdx.dev for
+# version lists, and that host turns its request logs into usage counts.
+mise_privacy_env:
+  MISE_USE_VERSIONS_HOST: "false"

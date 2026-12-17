@@ -131,6 +131,7 @@ install. The tests in [`molecule/prepare.yml`](https://github.com/alextio/devtoo
 |------|----------|-----|
 | `gh` | The GitHub CLI, and optional extensions | release file |
 | `just` | just | release file |
+| `mise` | mise (its task runner completes task arguments) | release file |
 | `shellcheck` | ShellCheck | release file |
 | `pre_commit` | pre-commit | uv tool |
 | `ansible_core` | ansible-core | uv tool |

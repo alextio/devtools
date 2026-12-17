@@ -1,0 +1,14 @@
+---
+- name: Install mise
+  ansible.builtin.import_role:
+    name: alextio.user_devtools.release_install
+  vars:
+    release_install_name: mise
+    release_install_version: "{{ mise_version }}"
+    release_install_url: "{{ mise_url }}"
+    release_install_sha256: "{{ mise_sha256[mise_target] }}"
+    release_install_links:
+      mise: mise
+    release_install_completion:
+      mise: [completion, bash]
+    release_install_environment: "{{ mise_privacy_env }}"
