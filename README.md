@@ -25,21 +25,14 @@
   Pinned, checksum-verified, telemetry off.</strong>
 </p>
 
-Two collections, each published to
-[Ansible Galaxy](https://galaxy.ansible.com/ui/namespaces/alextio/) on its
-own. One installs tools for a single user with no root at all; the other
-does the machine-level setup that does need root. Use either alone, or
-both together for a complete development host.
+A growing set of the tools and libraries I use on my own development
+machines, written as Ansible roles. With them, you can easily write, run
+and version-control playbooks that install all the tools you need.
 
-## Collections
-
-| Collection | What it does | Root |
-|------------|--------------|------|
-| [**User Devtools**](ansible_collections/alextio/user_devtools/)<br>`alextio.user_devtools` | Installs developer and AI coding tools for one user, into `$HOME`, from pinned and checksum-verified release files: Claude Code, gh, kubectl, Helm, Go, Node.js, uv and more | Never |
-| [**Sudo Devtools**](ansible_collections/alextio/sudo_devtools/)<br>`alextio.sudo_devtools` | Sets up the machine: system packages, Chromium's libraries, swap on zram and earlyoom, lingering user services, the QEMU guest agent | Always (`become: true`) |
-
-Each collection's README lists its roles, defaults and supported
-platforms.
+The roles are split into two collections, by whether they need sudo.
+Each is published to
+[Ansible Galaxy](https://galaxy.ansible.com/ui/namespaces/alextio/) on
+its own. You can install one or both collections.
 
 ## Install
 
@@ -55,13 +48,14 @@ playbook and the commands to run them
 ([User Devtools](ansible_collections/alextio/user_devtools/README.md#example),
 [Sudo Devtools](ansible_collections/alextio/sudo_devtools/README.md#example)).
 
-## Quick start
+## Example playbook
 
-A whole development host is two plays: the machine as root, then the
-tools as the user who gets them.
+Below is an example playbook with three plays. The first play uses
+`sudo_devtools`, the second play uses `user_devtools`, and the third play
+puts the commands that the second play installed on your `PATH`.
 
 ```yaml
-- name: Machine setup
+- name: Install git and tmux, protect against running out of memory, and keep dev's services running (needs sudo)
   hosts: dev_servers
   become: true
   roles:
@@ -73,20 +67,81 @@ tools as the user who gets them.
       vars:
         user_linger_enabled: [dev]
 
-- name: Developer tools
+- name: Install the GitHub CLI, kubectl and Claude Code into dev's home directory
   hosts: dev_servers
   remote_user: dev
   roles:
     - role: alextio.user_devtools.gh
     - role: alextio.user_devtools.kubectl
     - role: alextio.user_devtools.claude_code
+
+# The user_devtools roles put their commands in ~/.local/bin, and the go,
+# nodejs and pnpm roles also put scripts in ~/.config/shell.d/. The roles
+# do not change your shell configuration, so bash cannot find these
+# commands until ~/.bashrc loads them. This play adds three lines to dev's
+# ~/.bashrc: the first turns on tab completion, the second adds
+# ~/.local/bin to PATH, and the third loads the scripts. blockinfile writes
+# the lines one time and leaves them as they are when the play runs again.
+# If you use zsh, change the path to ~/.zshrc and remove the first line.
+- name: Put the installed commands on dev's PATH
+  hosts: dev_servers
+  remote_user: dev
+  tasks:
+    - name: Load ~/.local/bin and ~/.config/shell.d/ from ~/.bashrc
+      ansible.builtin.blockinfile:
+        path: ~/.bashrc
+        create: true
+        mode: "0644"
+        marker: "# {mark} alextio.user_devtools shell setup"
+        block: |
+          [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+          export PATH="$HOME/.local/bin:$PATH"
+          for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
 ```
 
-No root on the machine? Run only the second play. The `user_devtools`
-roles link their commands into `~/.local/bin` and don't touch your rc
-files, so add its
-[shell setup](ansible_collections/alextio/user_devtools/README.md#shell-setup)
-to your `~/.bashrc` once.
+After the playbook runs, open a new terminal as `dev` and run
+`command -v gh kubectl claude` to make sure that bash finds the tools.
+
+You can take a look at the
+[playbooks I've written](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks).
+
+## Collections
+
+### User Devtools
+
+[`alextio.user_devtools`](ansible_collections/alextio/user_devtools/)
+holds only roles that need no sudo: each one installs into the user's
+`$HOME`. For example:
+
+- `claude_code`: Claude Code
+- `nodejs`: Node.js and npm, through nvm
+- `uv`: uv, which the `python`, `pre_commit` and Ansible tool roles
+  install through
+- `gh`, `kubectl`, `helm`, `go`, `just` and more
+
+**[See every role →](ansible_collections/alextio/user_devtools/README.md#roles)**
+
+Each role pins its tool to the latest stable release at the time the
+role was last updated. A role that downloads a release file checks it
+against a SHA-256 checksum stored in the role. The exceptions follow the
+tool's own release channel: `claude_code` and `t3code` run the vendor's
+install script, and `nodejs` installs the current Node.js LTS.
+Telemetry is off by default, unless the role's README says otherwise.
+
+### Sudo Devtools
+
+[`alextio.sudo_devtools`](ansible_collections/alextio/sudo_devtools/)
+holds the roles that need sudo. They install few tools of their own:
+they configure the system and install the libraries the per-user tools
+depend on. For example:
+
+- `chromium_deps`: the shared libraries headless Chromium needs, for
+  the browsers Playwright downloads per user
+- `memory_guard`: swap on zram and earlyoom, so a machine that runs out
+  of memory kills a process instead of freezing
+- `user_linger`: keeps users' systemd services running without a login
+
+**[See every role →](ansible_collections/alextio/sudo_devtools/README.md#roles)**
 
 ## Principles
 
