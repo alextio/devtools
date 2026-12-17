@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/alextio/devtools/compare/user_devtools-v0.3.0...user_devtools-v0.4.0) (2026-12-17)
+
+
+### Features
+
+* **user_devtools:** add a mise role ([#37](https://github.com/alextio/devtools/issues/37)) ([6a3a02d](https://github.com/alextio/devtools/commit/6a3a02d3d1cb07d81ab32a15e259e1920b279f85))
+
 ## [0.3.0](https://github.com/alextio/devtools/compare/v0.2.0...v0.3.0) (2026-12-12)
 
 
