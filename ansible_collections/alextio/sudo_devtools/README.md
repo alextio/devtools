@@ -47,23 +47,58 @@ From [Ansible Galaxy](https://galaxy.ansible.com/ui/repo/published/alextio/sudo_
 ansible-galaxy collection install alextio.sudo_devtools
 ```
 
-Or pin it in `requirements.yml`:
+Requires ansible-core 2.17 or newer. For a setup you'll run again, pin
+the version instead, as in the example below.
 
-```yaml
-collections:
-  - name: alextio.sudo_devtools
-    version: ">=0.3.0"
+## Example
+
+A small project that pins the collection, names the machines and picks
+the roles:
+
+```
+devbox/
+├── requirements.yml   the collection, pinned to one release
+├── inventory.yml      the machines, and an account that can sudo
+└── site.yml           the roles, and their variables
 ```
 
-Requires ansible-core 2.17 or newer.
+`requirements.yml`:
 
-## Use
+<!-- x-release-please-start-version -->
+```yaml
+---
+collections:
+  - name: alextio.sudo_devtools
+    version: 0.3.0
+```
+<!-- x-release-please-end -->
 
-Installing the collection copies every role, but a play runs only the
-roles it names. Every role needs root, so run the play with
-`become: true`:
+Pin an exact version. A release can change a default or add a role, and
+with an exact pin you take those changes when you choose to, after
+reading the
+[changelog](https://github.com/alextio/devtools/blob/main/ansible_collections/alextio/sudo_devtools/CHANGELOG.md).
+Without `version:`, you get whichever release is newest the first time
+you install, and keep it until you pass `--upgrade`.
+
+`inventory.yml`:
 
 ```yaml
+---
+dev_servers:
+  hosts:
+    devbox:
+      ansible_host: devbox.example.com
+  vars:
+    ansible_user: admin
+```
+
+`ansible_user` is an account that can `sudo`. If sudo asks it for a
+password, run the play with `--ask-become-pass`.
+
+`site.yml`:
+
+```yaml
+---
 - name: Machine setup
   hosts: dev_servers
   become: true
@@ -72,11 +107,29 @@ roles it names. Every role needs root, so run the play with
       vars:
         base_packages_install: [git, tmux]
     - role: alextio.sudo_devtools.memory_guard
+      vars:
+        memory_guard_earlyoom_prefer: "^(chrome|node)$"
+    - role: alextio.sudo_devtools.user_linger
+      vars:
+        user_linger_enabled: [dev]
     - role: alextio.sudo_devtools.qemu_guest_agent
 ```
 
-Each role's variables are documented in its README and its
-`meta/argument_specs.yml` (Galaxy shows them on the role's page).
+Installing the collection copies every role, but a play runs only the
+roles it names. Every role needs root, hence `become: true`. Each
+role's variables are in its README and its `meta/argument_specs.yml`
+(Galaxy shows them on the role's page).
+
+Then install the pinned collection and run the play:
+
+```sh
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i inventory.yml site.yml --check --diff   # preview
+ansible-playbook -i inventory.yml site.yml
+```
+
+To upgrade, change `version:` and run the same three commands: the
+install replaces the release you had with the one you pinned.
 
 ## With user_devtools
 

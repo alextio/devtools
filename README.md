@@ -48,15 +48,12 @@ ansible-galaxy collection install alextio.user_devtools
 ansible-galaxy collection install alextio.sudo_devtools
 ```
 
-Or pin them in `requirements.yml`:
-
-```yaml
-collections:
-  - name: alextio.user_devtools
-  - name: alextio.sudo_devtools
-```
-
-Both need ansible-core 2.17 or newer.
+Both need ansible-core 2.17 or newer. For a setup you'll run again, pin
+each one to a release in `requirements.yml`. Each collection's README
+has a complete example: the pinned `requirements.yml`, an inventory, the
+playbook and the commands to run them
+([User Devtools](ansible_collections/alextio/user_devtools/README.md#example),
+[Sudo Devtools](ansible_collections/alextio/sudo_devtools/README.md#example)).
 
 ## Quick start
 
