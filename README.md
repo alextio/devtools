@@ -26,55 +26,15 @@
 </p>
 
 A growing set of the tools and libraries I use on my own development
-machines, written as Ansible roles. With them, a new developer
-environment is a version-controlled playbook away: the
-[playbooks in my homelab](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks)
-provision my dev servers and workstations from these roles
-([`dev_servers.yml`](https://github.com/alextio/my-homelab/blob/main/02-ansible/playbooks/dev_servers.yml),
-for example).
+machines, written as Ansible roles. With them, you can easily write, run
+and version-control playbooks that install all the tools you need. You
+can take a look at the
+[playbooks I've written](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks).
 
 The roles are split into two collections, by whether they need sudo.
 Each is published to
 [Ansible Galaxy](https://galaxy.ansible.com/ui/namespaces/alextio/) on
-its own.
-
-## Collections
-
-### User Devtools
-
-[`alextio.user_devtools`](ansible_collections/alextio/user_devtools/)
-holds only roles that need no sudo: each one installs into the user's
-`$HOME`. For example:
-
-- `claude_code`: Claude Code
-- `nodejs`: Node.js and npm, through nvm
-- `uv`: uv, which the `python`, `pre_commit` and Ansible tool roles
-  install through
-- `gh`, `kubectl`, `helm`, `go`, `just` and more
-
-**[See every role →](ansible_collections/alextio/user_devtools/README.md#roles)**
-
-Each role pins its tool to the latest stable release at the time the
-role was last updated. A role that downloads a release file checks it
-against a SHA-256 checksum stored in the role. The exceptions follow the
-tool's own release channel: `claude_code` and `t3code` run the vendor's
-install script, and `nodejs` installs the current Node.js LTS.
-Telemetry is off by default, unless the role's README says otherwise.
-
-### Sudo Devtools
-
-[`alextio.sudo_devtools`](ansible_collections/alextio/sudo_devtools/)
-holds the roles that need sudo. They install few tools of their own:
-they configure the system and install the libraries the per-user tools
-depend on. For example:
-
-- `chromium_deps`: the shared libraries headless Chromium needs, for
-  the browsers Playwright downloads per user
-- `memory_guard`: swap on zram and earlyoom, so a machine that runs out
-  of memory kills a process instead of freezing
-- `user_linger`: keeps users' systemd services running without a login
-
-**[See every role →](ansible_collections/alextio/sudo_devtools/README.md#roles)**
+its own. You can install one or both collections.
 
 ## Install
 
@@ -122,6 +82,44 @@ roles link their commands into `~/.local/bin` and don't touch your rc
 files, so add its
 [shell setup](ansible_collections/alextio/user_devtools/README.md#shell-setup)
 to your `~/.bashrc` once.
+
+## Collections
+
+### User Devtools
+
+[`alextio.user_devtools`](ansible_collections/alextio/user_devtools/)
+holds only roles that need no sudo: each one installs into the user's
+`$HOME`. For example:
+
+- `claude_code`: Claude Code
+- `nodejs`: Node.js and npm, through nvm
+- `uv`: uv, which the `python`, `pre_commit` and Ansible tool roles
+  install through
+- `gh`, `kubectl`, `helm`, `go`, `just` and more
+
+**[See every role →](ansible_collections/alextio/user_devtools/README.md#roles)**
+
+Each role pins its tool to the latest stable release at the time the
+role was last updated. A role that downloads a release file checks it
+against a SHA-256 checksum stored in the role. The exceptions follow the
+tool's own release channel: `claude_code` and `t3code` run the vendor's
+install script, and `nodejs` installs the current Node.js LTS.
+Telemetry is off by default, unless the role's README says otherwise.
+
+### Sudo Devtools
+
+[`alextio.sudo_devtools`](ansible_collections/alextio/sudo_devtools/)
+holds the roles that need sudo. They install few tools of their own:
+they configure the system and install the libraries the per-user tools
+depend on. For example:
+
+- `chromium_deps`: the shared libraries headless Chromium needs, for
+  the browsers Playwright downloads per user
+- `memory_guard`: swap on zram and earlyoom, so a machine that runs out
+  of memory kills a process instead of freezing
+- `user_linger`: keeps users' systemd services running without a login
+
+**[See every role →](ansible_collections/alextio/sudo_devtools/README.md#roles)**
 
 ## Principles
 
