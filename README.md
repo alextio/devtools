@@ -27,9 +27,7 @@
 
 A growing set of the tools and libraries I use on my own development
 machines, written as Ansible roles. With them, you can easily write, run
-and version-control playbooks that install all the tools you need. You
-can take a look at the
-[playbooks I've written](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks).
+and version-control playbooks that install all the tools you need.
 
 The roles are split into two collections, by whether they need sudo.
 Each is published to
@@ -77,41 +75,51 @@ Below is an example playbook with two plays. The first play uses
     - role: alextio.user_devtools.claude_code
 ```
 
-No root on the machine? Run only the second play: nothing in
-`user_devtools` needs sudo.
+You can take a look at the
+[playbooks I've written](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks).
 
 ### Put the tools on your PATH
 
-The `user_devtools` roles put every command they install in
-`~/.local/bin`, and a few (`go`, `nodejs`, `pnpm`) also write a small
-script to `~/.config/shell.d/`. They never edit your shell's startup
-file, so until you tell your shell where to look, a command like `gh`
-won't be found after the play finishes.
+The `user_devtools` roles put the commands that they install in
+`~/.local/bin`, but they do not change the configuration of your shell.
+So until you add that folder to your `PATH`, bash cannot find the new
+commands, and `gh` gives `command not found`.
 
-Once, as the user who got the tools (`dev` above), add these lines to
-the end of `~/.bashrc`:
+You do this one time on each machine. Log in to the machine as the user
+who got the tools (`dev` in the example above). Then copy this command,
+paste it into the terminal and press Enter:
 
 ```sh
+grep -qs 'config/shell.d' ~/.bashrc || cat >> ~/.bashrc <<'EOF'
+
+# Commands installed by alextio.user_devtools
 [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
 export PATH="$HOME/.local/bin:$PATH"
 for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
+EOF
+source ~/.bashrc
 ```
 
-- The first line turns on tab completion, including for the commands
-  the roles install.
-- The second puts `~/.local/bin` on your `PATH`.
-- The third loads the scripts in `~/.config/shell.d/`, which set up
-  Go, Node.js and pnpm.
+The command adds three lines to the end of `~/.bashrc`, the file that
+bash reads each time that it starts. The first line turns on tab
+completion. The second line adds `~/.local/bin` to your `PATH`. The third
+line loads the scripts that the `go`, `nodejs` and `pnpm` roles put in
+`~/.config/shell.d/`. If the lines are already in the file, the command
+adds nothing, so it is safe to run it again. Then `source ~/.bashrc`
+loads the new lines into the terminal that is open now.
 
-On zsh, put the last two lines in `~/.zshrc` instead. Then open a new
-terminal, or run `source ~/.bashrc`, and check that the tools are found:
+To make sure that it worked, run this command. It prints the location
+of each tool:
 
 ```sh
 command -v gh kubectl claude
 ```
 
-Every role adds to these same two folders, so you only do this once,
-however many roles you run later.
+If you use zsh, add the last two of the three lines to `~/.zshrc`
+instead.
+
+Roles that you run later put their commands in the same folders, so you
+do not have to do this again.
 
 ## Collections
 
