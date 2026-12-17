@@ -1,0 +1,4 @@
+---
+# More apt packages to install with the libraries, such as fonts for more
+# scripts (fonts-noto-cjk) or emoji (fonts-noto-color-emoji).
+chromium_deps_extra: []

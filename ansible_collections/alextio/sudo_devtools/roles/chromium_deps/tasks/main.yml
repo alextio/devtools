@@ -1,0 +1,14 @@
+---
+- name: Require Debian or Ubuntu
+  ansible.builtin.assert:
+    that: ansible_facts.distribution in ['Debian', 'Ubuntu']
+    fail_msg: >-
+      chromium_deps knows the package names of Debian and Ubuntu only
+      (found: {{ ansible_facts.distribution }}).
+    quiet: true
+
+- name: Install headless Chromium's libraries
+  ansible.builtin.apt:
+    name: "{{ chromium_deps_packages }}"
+    update_cache: true
+    cache_valid_time: 3600
