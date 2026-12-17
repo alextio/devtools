@@ -1,4 +1,4 @@
-<h1 align="center">Sudoless Devtools</h1>
+<h1 align="center">User Devtools</h1>
 
 <p align="center">
   <code>alextio.user_devtools</code>, an Ansible collection
