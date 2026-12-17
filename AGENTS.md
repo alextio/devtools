@@ -145,8 +145,11 @@ role in `meta/main.yml` (see `pre_commit` → `uv`, `pi` → `nodejs`).
   with the same changelog line, unless its type doesn't release (`chore`,
   `refactor`, `docs`, `ci`, `test`).
 - A new collection: add its path to both release-please files (version
-  `0.0.0` in the manifest) and give its `galaxy.yml` the
-  `# x-release-please-version` comment.
+  `0.0.0` in the manifest), with `galaxy.yml` and `README.md` as
+  `extra-files`. Give its `galaxy.yml` the `# x-release-please-version`
+  comment, and wrap the pinned `requirements.yml` in its README's
+  example in `<!-- x-release-please-start-version -->` and
+  `<!-- x-release-please-end -->`, so each release PR bumps the pin.
 
 ## Sessions, commits and pull requests
 

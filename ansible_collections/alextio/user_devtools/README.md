@@ -1,4 +1,4 @@
-<h1 align="center">Sudoless Devtools</h1>
+<h1 align="center">User Devtools</h1>
 
 <p align="center">
   <code>alextio.user_devtools</code>, an Ansible collection
@@ -45,35 +45,94 @@ From [Ansible Galaxy](https://galaxy.ansible.com/ui/repo/published/alextio/user_
 ansible-galaxy collection install alextio.user_devtools
 ```
 
-Or pin it in `requirements.yml`:
+Requires ansible-core 2.17 or newer. For a setup you'll run again, pin
+the version instead, as in the example below.
 
-```yaml
-collections:
-  - name: alextio.user_devtools
-    version: 0.1.1
+## Example
+
+A small project that pins the collection, names the machines and picks
+the roles:
+
+```
+devbox/
+├── requirements.yml   the collection, pinned to one release
+├── inventory.yml      the machines, and the user who gets the tools
+└── site.yml           the roles, and their variables
 ```
 
-Requires ansible-core 2.17 or newer.
+`requirements.yml`:
 
-## Use
+<!-- x-release-please-start-version -->
+```yaml
+---
+collections:
+  - name: alextio.user_devtools
+    version: 0.4.0
+```
+<!-- x-release-please-end -->
 
-Installing the collection copies every role, but a play runs only the
-roles it names. Pick the ones you want:
+Pin an exact version. A release can bump a tool, change a default or add
+a role, and with an exact pin you take those changes when you choose to,
+after reading the
+[changelog](https://github.com/alextio/devtools/blob/main/ansible_collections/alextio/user_devtools/CHANGELOG.md).
+Without `version:`, you get whichever release is newest the first time
+you install, and keep it until you pass `--upgrade`.
+
+`inventory.yml`:
 
 ```yaml
+---
+workstations:
+  hosts:
+    devbox:
+      ansible_host: devbox.example.com
+  vars:
+    ansible_user: dev
+```
+
+`ansible_user` is the account that gets the tools. To set up the machine
+you run Ansible on, list `localhost` with `ansible_connection: local`
+instead.
+
+`site.yml`:
+
+```yaml
+---
 - name: Developer tools
   hosts: workstations
   roles:
     - role: alextio.user_devtools.gh
-    - role: alextio.user_devtools.just
+      vars:
+        gh_extensions: [dlvhdr/gh-dash]
+    - role: alextio.user_devtools.nodejs
+      vars:
+        nodejs_npm_packages: [typescript]
     - role: alextio.user_devtools.kubectl
     - role: alextio.user_devtools.helm
-    - role: alextio.user_devtools.pre_commit
+    - role: alextio.user_devtools.claude_code
 ```
 
-Run the play as the user who should get the tools, not as root: no role
-needs `become`. Each role's variables are documented in its
-`meta/argument_specs.yml` (Galaxy shows them on the role's page).
+Installing the collection copies every role, but a play runs only the
+roles it names. No role needs `become`: Ansible connects as
+`ansible_user`, and everything goes into that user's `$HOME`. Each
+role's variables are in its README and its `meta/argument_specs.yml`
+(Galaxy shows them on the role's page).
+
+Then install the pinned collection and run the play:
+
+```sh
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i inventory.yml site.yml --check --diff   # preview
+ansible-playbook -i inventory.yml site.yml
+```
+
+To upgrade, change `version:` and run the same three commands: the
+install replaces the release you had with the one you pinned.
+
+Each release pins the tools too: `kubectl_version` and `kubectl_sha256`
+in `roles/kubectl/defaults/main.yml`, for example. To run a different
+version of one tool, set both: the version, and a sha256 for every
+platform you run it on.
 
 ## Shell setup
 
