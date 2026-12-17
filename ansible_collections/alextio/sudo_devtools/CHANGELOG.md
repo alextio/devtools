@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/alextio/devtools/compare/sudo_devtools-v0.2.0...sudo_devtools-v0.3.0) (2026-12-17)
+
+
+### Features
+
+* **sudo_devtools:** add chromium_deps role ([#34](https://github.com/alextio/devtools/issues/34)) ([1428578](https://github.com/alextio/devtools/commit/1428578deeadd085387ce297bbf08d965ee14ace))
+
 ## [0.2.0](https://github.com/alextio/devtools/compare/sudo_devtools-v0.1.0...sudo_devtools-v0.2.0) (2026-12-12)
 
 
