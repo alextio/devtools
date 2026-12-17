@@ -50,8 +50,9 @@ playbook and the commands to run them
 
 ## Example playbook
 
-Below is an example playbook with two plays. The first play uses
-`sudo_devtools` and the second play uses `user_devtools`.
+Below is an example playbook with three plays. The first play uses
+`sudo_devtools`, the second play uses `user_devtools`, and the third play
+puts the commands that the second play installed on your `PATH`.
 
 ```yaml
 - name: Install git and tmux, protect against running out of memory, and keep dev's services running (needs sudo)
@@ -73,53 +74,36 @@ Below is an example playbook with two plays. The first play uses
     - role: alextio.user_devtools.gh
     - role: alextio.user_devtools.kubectl
     - role: alextio.user_devtools.claude_code
+
+# The user_devtools roles put their commands in ~/.local/bin, and the go,
+# nodejs and pnpm roles also put scripts in ~/.config/shell.d/. The roles
+# do not change your shell configuration, so bash cannot find these
+# commands until ~/.bashrc loads them. This play adds three lines to dev's
+# ~/.bashrc: the first turns on tab completion, the second adds
+# ~/.local/bin to PATH, and the third loads the scripts. blockinfile writes
+# the lines one time and leaves them as they are when the play runs again.
+# If you use zsh, change the path to ~/.zshrc and remove the first line.
+- name: Put the installed commands on dev's PATH
+  hosts: dev_servers
+  remote_user: dev
+  tasks:
+    - name: Load ~/.local/bin and ~/.config/shell.d/ from ~/.bashrc
+      ansible.builtin.blockinfile:
+        path: ~/.bashrc
+        create: true
+        mode: "0644"
+        marker: "# {mark} alextio.user_devtools shell setup"
+        block: |
+          [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+          export PATH="$HOME/.local/bin:$PATH"
+          for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
 ```
+
+After the playbook runs, open a new terminal as `dev` and run
+`command -v gh kubectl claude` to make sure that bash finds the tools.
 
 You can take a look at the
 [playbooks I've written](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks).
-
-### Put the tools on your PATH
-
-The `user_devtools` roles put the commands that they install in
-`~/.local/bin`, but they do not change the configuration of your shell.
-So until you add that folder to your `PATH`, bash cannot find the new
-commands, and `gh` gives `command not found`.
-
-You do this one time on each machine. Log in to the machine as the user
-who got the tools (`dev` in the example above). Then copy this command,
-paste it into the terminal and press Enter:
-
-```sh
-grep -qs 'config/shell.d' ~/.bashrc || cat >> ~/.bashrc <<'EOF'
-
-# Commands installed by alextio.user_devtools
-[ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
-export PATH="$HOME/.local/bin:$PATH"
-for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
-EOF
-source ~/.bashrc
-```
-
-The command adds three lines to the end of `~/.bashrc`, the file that
-bash reads each time that it starts. The first line turns on tab
-completion. The second line adds `~/.local/bin` to your `PATH`. The third
-line loads the scripts that the `go`, `nodejs` and `pnpm` roles put in
-`~/.config/shell.d/`. If the lines are already in the file, the command
-adds nothing, so it is safe to run it again. Then `source ~/.bashrc`
-loads the new lines into the terminal that is open now.
-
-To make sure that it worked, run this command. It prints the location
-of each tool:
-
-```sh
-command -v gh kubectl claude
-```
-
-If you use zsh, add the last two of the three lines to `~/.zshrc`
-instead.
-
-Roles that you run later put their commands in the same folders, so you
-do not have to do this again.
 
 ## Collections
 
