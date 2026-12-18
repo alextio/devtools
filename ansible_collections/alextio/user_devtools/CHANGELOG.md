@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/alextio/devtools/compare/user_devtools-v0.4.0...user_devtools-v0.5.0) (2026-12-18)
+
+
+### Features
+
+* **user_devtools:** add cargo_binstall and ripgrep roles ([#44](https://github.com/alextio/devtools/issues/44)) ([ae2a553](https://github.com/alextio/devtools/commit/ae2a553cbd0ae1e89f66013eab7408fa38a3a553))
+
 ## [0.4.0](https://github.com/alextio/devtools/compare/user_devtools-v0.3.0...user_devtools-v0.4.0) (2026-12-17)
 
 
