@@ -1,0 +1,14 @@
+---
+- name: Install ripgrep
+  ansible.builtin.import_role:
+    name: alextio.user_devtools.release_install
+  vars:
+    release_install_name: ripgrep
+    release_install_version: "{{ ripgrep_version }}"
+    release_install_url: "{{ ripgrep_url }}"
+    release_install_sha256: "{{ ripgrep_sha256[ripgrep_target] }}"
+    release_install_links:
+      rg: "{{ ripgrep_asset }}/rg"
+    release_install_completion:
+      rg: [--generate, complete-bash]
+    release_install_environment: "{{ ripgrep_privacy_env }}"
