@@ -1,0 +1,8 @@
+---
+# Derived values; edit defaults/main.yml instead.
+cargo_binstall_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+# The plain build, not .full: the same binary without the extra features.
+cargo_binstall_asset: >-
+  {{ {'linux_x86_64': 'x86_64-unknown-linux-musl.tgz', 'linux_aarch64': 'aarch64-unknown-linux-musl.tgz', 'darwin_x86_64': 'x86_64-apple-darwin.zip', 'darwin_arm64': 'aarch64-apple-darwin.zip'}[cargo_binstall_target] }}
+cargo_binstall_url: >-
+  https://github.com/cargo-bins/cargo-binstall/releases/download/v{{ cargo_binstall_version }}/cargo-binstall-{{ cargo_binstall_asset }}

@@ -1,0 +1,14 @@
+---
+# In ~/.local/bin, not ~/.cargo/bin: cargo finds `cargo binstall` through
+# any cargo-binstall on PATH.
+- name: Install cargo-binstall
+  ansible.builtin.import_role:
+    name: alextio.user_devtools.release_install
+  vars:
+    release_install_name: cargo-binstall
+    release_install_version: "{{ cargo_binstall_version }}"
+    release_install_url: "{{ cargo_binstall_url }}"
+    release_install_sha256: "{{ cargo_binstall_sha256[cargo_binstall_target] }}"
+    release_install_links:
+      cargo-binstall: cargo-binstall
+    release_install_environment: "{{ cargo_binstall_privacy_env }}"

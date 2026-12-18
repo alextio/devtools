@@ -1,0 +1,12 @@
+---
+# renovate: datasource=github-releases depName=BurntSushi/ripgrep
+ripgrep_version: "16.0.0"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+ripgrep_sha256:
+  linux_x86_64: "54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0"
+  linux_aarch64: "374f1886be881e8e8683d7107278f7af1b6017fda75eb97de71f5783f42b0110"
+  darwin_x86_64: "aa9183b0e0bfac03c5818895ad18b75001c402d230063898abfe5a58cd413caa"
+  darwin_arm64: "5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1"
+# ripgrep sends no telemetry (checked December 2026).
+ripgrep_privacy_env: {}
