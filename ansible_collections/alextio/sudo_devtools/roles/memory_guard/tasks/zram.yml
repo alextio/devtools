@@ -45,6 +45,16 @@
   when: not memory_guard_zram_enabled
   notify: Stop zram
 
+# procps creates it, and minimal images (Rocky Linux's) lack procps.
+- name: Create the sysctl.d directory
+  ansible.builtin.file:
+    path: "{{ memory_guard_sysctl_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: memory_guard_zram_enabled
+
 - name: Tune swap for zram
   ansible.builtin.template:
     src: sysctl.conf.j2
