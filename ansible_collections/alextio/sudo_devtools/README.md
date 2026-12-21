@@ -73,7 +73,7 @@ devbox/
 ---
 collections:
   - name: alextio.sudo_devtools
-    version: 0.3.0
+    version: 0.3.1
 ```
 <!-- x-release-please-end -->
 
@@ -212,6 +212,10 @@ Every default is as generic as possible:
   changes the kernel (sysctls, modules) writes its files but doesn't
   apply them, so a container (Molecule, LXC) can't change the machine
   running it.
+- **Roles that need systemd say so.** `memory_guard`, `user_linger` and
+  `qemu_guest_agent` tag every task `systemd` and stop first where
+  systemd isn't running. In a container, run the play with
+  `--skip-tags systemd`.
 - **Check mode works on a fresh host**: every role passes `--check`
   before anything is installed.
 
