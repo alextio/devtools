@@ -28,21 +28,15 @@
 Every role installs into `$HOME` and runs without `become`, so it works
 on a machine where you don't have root: a shared server, a locked-down
 laptop, a dev container. Each tool comes from a pinned release file whose
-SHA-256 checksum the role checks before installing it.
-
-That includes AI coding agents: [Claude Code](roles/claude_code), the
-[Pi coding agent](roles/pi), [T3 Code](roles/t3code) and
-[Orca](roles/orca), next to the usual CLI tools for Kubernetes,
-infrastructure and everyday development.
+SHA-256 checksum the role checks before installing it. See below for the full list of roles.
 
 Supported: Debian 13 (trixie), Ubuntu 24.04 (noble), RHEL 9 and newer
 (and its rebuilds, such as Rocky Linux and AlmaLinux) and macOS, on x86_64
-and aarch64 (arm64). The tests run on Debian 13 and Rocky Linux 9.
+and aarch64 (arm64). Each role has been tested on Debian 13 and Rocky Linux 9.
 
-The roles install no system packages, so the host needs a few already.
-Ask whoever has root to install them once:
+Some roles may require the following system packages (using `sudo`):
 
-| Package | For | Debian, Ubuntu | RHEL |
+| System Package | For | Debian, Ubuntu | RHEL |
 |---------|-----|----------------|------|
 | `bash-completion` | the completion files the roles install | `bash-completion` | `bash-completion` |
 | `acl` | a play that switches users with `become_user` | `acl` | `acl` |
