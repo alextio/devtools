@@ -55,12 +55,13 @@ The playbooks also add the installed commands to your `~/.bashrc` and
 ### In a dev container (no systemd)
 
 For a Debian or Ubuntu dev container whose user has `sudo` without a
-password, as most do. The playbook skips the roles that need systemd.
+password, as most do. `--skip-tags systemd` skips the roles that need
+systemd running.
 
 ```sh
 ansible-galaxy collection install alextio.user_devtools alextio.sudo_devtools
 curl -fsSLO https://raw.githubusercontent.com/alextio/devtools/main/examples/full-example.yml
-ansible-playbook full-example.yml
+ansible-playbook full-example.yml --skip-tags systemd
 bash -ic 'command -v gh kubectl claude'   # prints the path of each tool
 ```
 
