@@ -24,7 +24,7 @@ tool the collection has no role for.
 | `release_install_name` | required | Folder name under release_install_root, usually the tool's name. |
 | `release_install_version` | required | Version folder name. A new value means a new install. |
 | `release_install_url` | required | The release file to download. |
-| `release_install_sha256` | required | The file's sha256. The download fails if it doesn't match. |
+| `release_install_sha256` | required | The file's sha256. The download fails if it doesn't match, after two retries. |
 | `release_install_format` | `"auto"` | How to unpack the file. auto reads the URL's extension. |
 | `release_install_file` | `"{{ release_install_name }}"` | For a bare binary, the name it's saved as. Defaults to release_install_name. |
 | `release_install_links` | `{}` | Command name -> path inside the version folder. |

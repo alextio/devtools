@@ -17,7 +17,8 @@
         mode: "0755"
 
     # The steps that need the download are skipped in check mode, where the
-    # staging folder isn't created.
+    # staging folder isn't created. A dropped connection ends a large
+    # download early ("Incomplete read"), so it retries twice.
     - name: Download {{ release_install_url | basename }}
       ansible.builtin.get_url:
         url: "{{ release_install_url }}"
@@ -26,6 +27,10 @@
              if release_install_kind == 'binary' else '/download') }}
         checksum: "sha256:{{ release_install_sha256 }}"
         mode: "0755"
+      register: release_install_download
+      until: release_install_download is succeeded
+      retries: 2
+      delay: 5
       when: not ansible_check_mode
 
     - name: Unpack the .tar.gz
