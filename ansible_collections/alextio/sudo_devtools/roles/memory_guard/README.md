@@ -21,7 +21,10 @@ sysctls belong to the host.
 
 ## Requirements
 
-- Debian 12+ or Ubuntu 22.04+ (apt, systemd).
+- Debian 12+ or Ubuntu 22.04+ (apt).
+- systemd running. Every task is tagged `systemd`: where systemd isn't
+  running (most containers), `--skip-tags systemd` skips the role.
+  Without it, the role stops at its first task and says so.
 - Root: run the play with `become: true`.
 - Not alongside another zram setup (`zram-tools`, `zram-config`): remove
   it first.
