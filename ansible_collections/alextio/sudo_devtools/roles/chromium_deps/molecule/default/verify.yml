@@ -1,10 +1,9 @@
 ---
-# The test image is Debian 13, so the t64 names apply. Running a browser
-# would download one, so this checks the packages only.
+# The test images are Debian 13 (so the t64 names apply) and Rocky Linux 9.
+# Running a browser would download one, so this checks the packages only.
 - name: Verify
   hosts: all
   become: true
-  gather_facts: false
   tasks:
     - name: Read the installed packages
       ansible.builtin.package_facts:
@@ -14,12 +13,24 @@
         that: item in ansible_facts.packages
         fail_msg: "{{ item }} isn't installed"
         quiet: true
-      loop:
-        - libnss3
-        - libgbm1
-        - libxkbcommon0
-        - libasound2t64
-        - libatk-bridge2.0-0t64
-        - libglib2.0-0t64
-        - fonts-liberation
-        - fonts-noto-color-emoji
+      loop: "{{ expected[ansible_facts.os_family] }}"
+      vars:
+        expected:
+          Debian:
+            - libnss3
+            - libgbm1
+            - libxkbcommon0
+            - libasound2t64
+            - libatk-bridge2.0-0t64
+            - libglib2.0-0t64
+            - fonts-liberation
+            - fonts-noto-color-emoji
+          RedHat:
+            - nss
+            - mesa-libgbm
+            - libxkbcommon
+            - alsa-lib
+            - at-spi2-atk
+            - glib2
+            - liberation-fonts
+            - google-noto-emoji-color-fonts

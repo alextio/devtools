@@ -6,6 +6,8 @@ memory_guard_in_container: >-
   {{ ansible_facts['virtualization_role'] | default('') == 'guest'
      and ansible_facts['virtualization_type'] | default('')
      in ['container', 'docker', 'podman', 'containerd', 'lxc', 'systemd-nspawn', 'wsl'] }}
+memory_guard_zram_package: >-
+  {{ 'zram-generator' if ansible_facts.os_family == 'RedHat' else 'systemd-zram-generator' }}
 memory_guard_zram_unit: systemd-zram-setup@zram0.service
 memory_guard_zram_config: /etc/systemd/zram-generator.conf
 memory_guard_sysctl_file: /etc/sysctl.d/99-memory-guard.conf

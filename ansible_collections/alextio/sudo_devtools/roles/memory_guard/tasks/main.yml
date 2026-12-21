@@ -19,6 +19,17 @@
           containers). Run the play with --skip-tags systemd to skip it.
         quiet: true
 
+    - name: Require Debian, Ubuntu or RHEL 9 or newer
+      ansible.builtin.assert:
+        that: >-
+          ansible_facts.os_family == 'Debian'
+          or (ansible_facts.os_family == 'RedHat'
+            and ansible_facts.distribution_major_version | int >= 9)
+        fail_msg: >-
+          memory_guard supports Debian, Ubuntu and RHEL 9 or newer (found:
+          {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}).
+        quiet: true
+
     - name: Check the earlyoom arguments survive systemd's word splitting
       ansible.builtin.assert:
         that: memory_guard_earlyoom_args | select('search', '[\s"\x27]') | list | length == 0
@@ -26,6 +37,17 @@
           earlyoom arguments can't contain spaces or quotes (systemd splits
           EARLYOOM_ARGS at whitespace): {{ memory_guard_earlyoom_args }}
         quiet: true
+
+    # dnf refreshes its own metadata when it's stale; apt needs telling.
+    # A fresher cache changes nothing on the host, so it isn't reported.
+    - name: Update the apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+      changed_when: false
+      when:
+        - ansible_facts.os_family == 'Debian'
+        - memory_guard_zram_enabled or memory_guard_earlyoom_enabled
 
     - name: Set up swap on zram
       ansible.builtin.import_tasks: zram.yml

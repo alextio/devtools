@@ -2,6 +2,13 @@
 - name: Converge
   hosts: all
   become: true
+  # The role adds no repositories, and earlyoom is in EPEL on RHEL. Rocky
+  # Linux's extras repository has epel-release.
+  pre_tasks:
+    - name: Enable EPEL
+      ansible.builtin.dnf:
+        name: epel-release
+      when: ansible_facts.os_family == 'RedHat'
   roles:
     - role: alextio.sudo_devtools.memory_guard
       vars:

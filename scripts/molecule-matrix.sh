@@ -20,7 +20,7 @@ shared='^(molecule/|ansible\.cfg$|\.github/workflows/ci\.yml$|scripts/molecule-m
 
 declare -A selected=()
 # The distros each collection's scenarios run on.
-declare -A distros=([user_devtools]="debian13 rockylinux9" [sudo_devtools]="debian13")
+declare -A distros=([user_devtools]="debian13 rockylinux9" [sudo_devtools]="debian13 rockylinux9")
 
 select_all() {
   local dir

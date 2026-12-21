@@ -1,9 +1,31 @@
 ---
+# On RHEL earlyoom comes from EPEL. The role adds no repositories: the
+# host's owner decides which ones it trusts.
+- name: Look for earlyoom in the enabled repositories
+  ansible.builtin.dnf:
+    list: earlyoom
+  register: memory_guard_earlyoom_repo
+  check_mode: false
+  when:
+    - memory_guard_earlyoom_enabled
+    - ansible_facts.os_family == 'RedHat'
+
+- name: Require a repository with earlyoom (EPEL)
+  ansible.builtin.assert:
+    that: memory_guard_earlyoom_repo.results | length > 0
+    fail_msg: >-
+      earlyoom comes from EPEL on RHEL, and no enabled repository has it.
+      Enable EPEL (Rocky Linux, AlmaLinux: dnf install epel-release; RHEL:
+      https://docs.fedoraproject.org/en-US/epel/), or set
+      memory_guard_earlyoom_enabled to false.
+    quiet: true
+  when:
+    - memory_guard_earlyoom_enabled
+    - ansible_facts.os_family == 'RedHat'
+
 - name: Install earlyoom
-  ansible.builtin.apt:
+  ansible.builtin.package:
     name: earlyoom
-    update_cache: true
-    cache_valid_time: 3600
   register: memory_guard_earlyoom_install
   when: memory_guard_earlyoom_enabled
 

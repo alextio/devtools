@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="Debian" src="https://img.shields.io/badge/Debian-12%20%7C%2013-A81D33?logo=debian&logoColor=white">
   <img alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04-E95420?logo=ubuntu&logoColor=white">
-  <img alt="RHEL 9 and newer" src="https://img.shields.io/badge/RHEL%209%2B-user__devtools-EE0000?logo=redhat&logoColor=white">
+  <img alt="RHEL 9 and newer" src="https://img.shields.io/badge/RHEL-9%2B-EE0000?logo=redhat&logoColor=white">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-user__devtools-000000?logo=apple&logoColor=white">
   <img alt="Conventional Commits" src="https://img.shields.io/badge/commits-conventional-FE5196?logo=conventionalcommits&logoColor=white">
   <img alt="release-please" src="https://img.shields.io/badge/releases-release--please-4285F4">
@@ -79,25 +79,23 @@ bash -ic 'command -v gh kubectl claude'   # prints the path of each tool
 
 ### On RHEL 9 and newer
 
-For RHEL, Rocky Linux or AlmaLinux 9 and newer. `sudo_devtools` doesn't
-support them yet ([#47](https://github.com/alextio/devtools/issues/47)),
-so install the system packages the user roles expect, then run the basic
-example. It installs only `gh`, and lists every other role commented out.
+For RHEL, Rocky Linux or AlmaLinux 9 and newer, with systemd, as a user
+who can `sudo`. First install the packages the user roles expect, and
+EPEL, where `memory_guard` gets earlyoom. On RHEL itself, `epel-release`
+isn't in the default repositories: enable EPEL as
+[its guide](https://docs.fedoraproject.org/en-US/epel/) says instead.
 
 ```sh
-sudo dnf install bash-completion acl libatomic
-ansible-galaxy collection install alextio.user_devtools
-curl -fsSLO https://raw.githubusercontent.com/alextio/devtools/main/examples/basic-example.yml
-ansible-playbook basic-example.yml
-bash -ic 'command -v gh'   # prints the path to gh
+sudo dnf install bash-completion acl libatomic epel-release
+ansible-galaxy collection install alextio.user_devtools alextio.sudo_devtools
+curl -fsSLO https://raw.githubusercontent.com/alextio/devtools/main/examples/full-example.yml
+ansible-playbook full-example.yml --ask-become-pass
+bash -ic 'command -v gh kubectl claude'   # prints the path of each tool
 ```
-
-To add tools, uncomment their roles in `basic-example.yml` and run it
-again.
 
 ### On macOS
 
-`sudo_devtools` is for Debian and Ubuntu only, so run the basic example.
+`sudo_devtools` is for Linux only, so run the basic example.
 It installs only `gh`, and lists every other role commented out.
 
 ```sh
@@ -159,10 +157,9 @@ Telemetry is off by default, unless the role's README says otherwise.
 ### Sudo Devtools
 
 [`alextio.sudo_devtools`](ansible_collections/alextio/sudo_devtools/)
-holds the roles that need sudo, for Debian and Ubuntu. They install few
-tools of their own:
-they configure the system and install the libraries the per-user tools
-depend on. For example:
+holds the roles that need sudo, for Debian, Ubuntu, and RHEL 9 and
+newer. They install few tools of their own: they configure the system
+and install the libraries the per-user tools depend on. For example:
 
 - `chromium_deps`: the shared libraries headless Chromium needs, for
   the browsers Playwright downloads per user

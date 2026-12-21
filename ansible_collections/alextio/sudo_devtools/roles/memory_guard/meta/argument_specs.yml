@@ -5,7 +5,9 @@ argument_specs:
     description:
       - Sets up compressed swap in RAM (zram) and earlyoom, which kills the
         biggest process before the kernel starts thrashing.
-      - Debian and Ubuntu. Needs root (become).
+      - Debian, Ubuntu, and RHEL 9 or newer. Needs root (become).
+      - On RHEL, earlyoom comes from EPEL, which the role doesn't enable;
+        without it the role stops and says so.
     options:
       memory_guard_zram_enabled:
         type: bool

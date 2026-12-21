@@ -1,4 +1,7 @@
 ---
-# More apt packages to install with the libraries, such as fonts for more
-# scripts (fonts-noto-cjk) or emoji (fonts-noto-color-emoji).
+# More packages to install with the libraries, by the host's package
+# names, such as fonts for more scripts or emoji:
+#   Debian, Ubuntu: fonts-noto-cjk, fonts-noto-color-emoji
+#   RHEL 9: google-noto-sans-cjk-ttc-fonts, google-noto-emoji-color-fonts
+#   RHEL 10: google-noto-sans-cjk-fonts, google-noto-color-emoji-fonts
 chromium_deps_extra: []

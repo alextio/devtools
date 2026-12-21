@@ -9,13 +9,16 @@ The role doesn't install a browser: Playwright downloads the exact build
 it was tested with into `~/.cache/ms-playwright` (`npx playwright install
 chromium`), as each user.
 
-Package names differ by release: Debian 13 and Ubuntu 24.04 or newer
-use the `t64` names (`libasound2t64`), Debian 12 and Ubuntu 22.04 the
-old ones (`libasound2`). The role picks them from the host's facts.
+Package names differ by distribution and release: Debian 13 and Ubuntu
+24.04 or newer use the `t64` names (`libasound2t64`), Debian 12 and
+Ubuntu 22.04 the old ones (`libasound2`), and RHEL its own (`alsa-lib`).
+On RHEL 9 and 10 every package is in BaseOS or AppStream, so no extra
+repository is needed. The role picks the names from the host's facts.
 
 ## Requirements
 
-- Debian or Ubuntu.
+- Debian, Ubuntu, or RHEL 9 or newer (and its rebuilds, such as Rocky
+  Linux and AlmaLinux).
 - Root: run the play with `become: true`.
 - Facts (`gather_facts`, on by default).
 
@@ -23,7 +26,15 @@ old ones (`libasound2`). The role picks them from the host's facts.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `chromium_deps_extra` | `[]` | More apt packages to install, such as fonts for other scripts (`fonts-noto-cjk`) or emoji (`fonts-noto-color-emoji`). |
+| `chromium_deps_extra` | `[]` | More packages to install, by the host's names, such as fonts for other scripts or emoji (see below). |
+
+Fonts for other scripts and emoji, by distribution:
+
+| Distribution | CJK | Emoji |
+|--------------|-----|-------|
+| Debian, Ubuntu | `fonts-noto-cjk` | `fonts-noto-color-emoji` |
+| RHEL 9 | `google-noto-sans-cjk-ttc-fonts` | `google-noto-emoji-color-fonts` |
+| RHEL 10 | `google-noto-sans-cjk-fonts` | `google-noto-color-emoji-fonts` |
 
 The full argument spec is in `meta/argument_specs.yml`.
 

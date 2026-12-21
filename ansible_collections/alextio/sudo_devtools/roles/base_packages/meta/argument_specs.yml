@@ -1,18 +1,19 @@
 ---
 argument_specs:
   main:
-    short_description: Install and remove apt packages
+    short_description: Install and remove system packages
     description:
-      - Debian and Ubuntu. Needs root (become).
+      - Installs and removes packages with apt on Debian and Ubuntu, and
+        with dnf on RHEL 9 or newer. Needs root (become).
     options:
       base_packages_install:
         type: list
         elements: str
-        description: Packages to install.
+        description: Packages to install, by the host's package names.
       base_packages_remove:
         type: list
         elements: str
         description: Packages to remove (not purge).
       base_packages_cache_valid_time:
         type: int
-        description: Seconds the apt cache stays fresh before the role updates it.
+        description: Seconds the apt cache stays fresh before the role updates it. apt only.

@@ -15,8 +15,9 @@
 <p align="center">
   <img alt="Debian 12 and 13" src="https://img.shields.io/badge/Debian-12%20%7C%2013-A81D33?logo=debian&logoColor=white">
   <img alt="Ubuntu 22.04 and 24.04" src="https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04-E95420?logo=ubuntu&logoColor=white">
+  <img alt="RHEL 9 and newer" src="https://img.shields.io/badge/RHEL-9%2B-EE0000?logo=redhat&logoColor=white">
   <img alt="systemd" src="https://img.shields.io/badge/init-systemd-30D475">
-  <img alt="Package manager: apt" src="https://img.shields.io/badge/packages-apt-555555">
+  <img alt="Package managers: apt and dnf" src="https://img.shields.io/badge/packages-apt%20%7C%20dnf-555555">
 </p>
 
 <p align="center">
@@ -37,11 +38,11 @@ without root. Run this collection once per machine, then that one per
 user.
 
 Supported: Debian 12 (bookworm) and 13 (trixie), Ubuntu 22.04 (jammy) and
-24.04 (noble), with apt and systemd. RHEL 9 and newer isn't supported
-yet ([#47](https://github.com/alextio/devtools/issues/47)); there,
-install the packages `user_devtools` needs with dnf, as its
-[README](https://github.com/alextio/devtools/blob/main/ansible_collections/alextio/user_devtools/README.md)
-lists.
+24.04 (noble), with apt, and RHEL 9 and newer (and its rebuilds, such as
+Rocky Linux and AlmaLinux), with dnf; all with systemd. On RHEL,
+`memory_guard` installs earlyoom from EPEL, which you enable yourself:
+the roles add no repositories (see its
+[README](roles/memory_guard/README.md#requirements)).
 
 ## Install
 
@@ -178,7 +179,7 @@ On a machine where you don't have root, skip the first play: every
 
 | Role | What it does |
 |------|--------------|
-| [`base_packages`](roles/base_packages) | Installs and removes apt packages: the system packages a machine needs before the per-user tools go on it |
+| [`base_packages`](roles/base_packages) | Installs and removes packages with apt or dnf: the system packages a machine needs before the per-user tools go on it |
 | [`chromium_deps`](roles/chromium_deps) | Installs the libraries and base font headless Chromium needs, what `playwright install-deps chromium` does, picking package names for the release |
 
 ### Memory
@@ -200,8 +201,12 @@ No role depends on another, so list only the ones you want.
 
 Every default is as generic as possible:
 
-- **Debian and Ubuntu**, with apt and systemd. A role that needs to tell
-  them apart (`chromium_deps`) reads the host's facts.
+- **Debian, Ubuntu and RHEL**, with apt or dnf and systemd. A role that
+  needs to tell them apart (`chromium_deps`, `memory_guard`) reads the
+  host's facts.
+- **No repositories added.** Packages come from the ones the host has
+  enabled. Where one is missing (EPEL for earlyoom on RHEL), the role
+  stops and says which.
 - **Preferences default to empty** or to the distribution's own default:
   `base_packages` installs nothing until you list packages,
   `user_linger` changes no user until you name one.
@@ -222,9 +227,9 @@ Every default is as generic as possible:
 ## Tests
 
 Every role has a Molecule scenario that runs converge, idempotence and
-verify in a Debian 13 container with systemd. CI runs the scenarios of
-every role a pull request changes, and `galaxy-importer` on the built
-collection. See the repo's
+verify in a container with systemd, on Debian 13 and on Rocky Linux 9.
+CI runs the scenarios of every role a pull request changes, and
+`galaxy-importer` on the built collection. See the repo's
 [AGENTS.md](https://github.com/alextio/devtools/blob/main/AGENTS.md) for
 how to run them.
 
