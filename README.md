@@ -36,82 +36,90 @@ its own. You can install one or both collections.
 
 ## Install
 
+The recipes below need ansible-core. One way to get it is with
+[uv](https://docs.astral.sh/uv/), which also downloads a Python for
+Ansible if you don't have one (on macOS, `brew install uv` works too):
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source "$HOME/.local/bin/env"   # or open a new shell
+uv tool install ansible-core
+```
+
+Each recipe installs the collections, downloads one of the
+[example playbooks](examples/) and runs it on the machine you're on.
+The playbooks also add the installed commands to your `~/.bashrc` and
+`~/.zshrc`.
+
+### In a dev container (no systemd)
+
+For a Debian or Ubuntu dev container whose user has `sudo` without a
+password, as most do. The playbook skips the roles that need systemd.
+
+```sh
+ansible-galaxy collection install alextio.user_devtools alextio.sudo_devtools
+curl -fsSLO https://raw.githubusercontent.com/alextio/devtools/main/examples/full-example.yml
+ansible-playbook full-example.yml
+bash -ic 'command -v gh kubectl claude'   # prints the path of each tool
+```
+
+### On a Linux server
+
+For Debian or Ubuntu with systemd, as a user who can `sudo`. Ansible
+asks for your sudo password once.
+
+```sh
+ansible-galaxy collection install alextio.user_devtools alextio.sudo_devtools
+curl -fsSLO https://raw.githubusercontent.com/alextio/devtools/main/examples/full-example.yml
+ansible-playbook full-example.yml --ask-become-pass
+bash -ic 'command -v gh kubectl claude'   # prints the path of each tool
+```
+
+### On macOS
+
+`sudo_devtools` is for Debian and Ubuntu only, so run the basic example.
+It installs only `gh`, and lists every other role commented out.
+
 ```sh
 ansible-galaxy collection install alextio.user_devtools
-ansible-galaxy collection install alextio.sudo_devtools
+curl -fsSLO https://raw.githubusercontent.com/alextio/devtools/main/examples/basic-example.yml
+ansible-playbook basic-example.yml
+zsh -ic 'command -v gh'   # prints the path to gh
 ```
 
-Both need ansible-core 2.17 or newer. For a setup you'll run again, pin
-each one to a release in `requirements.yml`. Each collection's README
-has a complete example: the pinned `requirements.yml`, an inventory, the
-playbook and the commands to run them
-([User Devtools](ansible_collections/alextio/user_devtools/README.md#example),
-[Sudo Devtools](ansible_collections/alextio/sudo_devtools/README.md#example)).
+To add tools, uncomment their roles in `basic-example.yml` and run it
+again.
 
-## Example playbook
+### Next steps
 
-Below is an example playbook with three plays. The first play uses
-`sudo_devtools`, the second play uses `user_devtools`, and the third play
-puts the commands that the second play installed on your `PATH`.
-
-```yaml
-- name: Install git and tmux, protect against running out of memory, and keep dev's services running (needs sudo)
-  hosts: dev_servers
-  become: true
-  roles:
-    - role: alextio.sudo_devtools.base_packages
-      vars:
-        base_packages_install: [git, tmux]
-    - role: alextio.sudo_devtools.memory_guard
-    - role: alextio.sudo_devtools.user_linger
-      vars:
-        user_linger_enabled: [dev]
-
-- name: Install the GitHub CLI, kubectl and Claude Code into dev's home directory
-  hosts: dev_servers
-  remote_user: dev
-  roles:
-    - role: alextio.user_devtools.gh
-    - role: alextio.user_devtools.kubectl
-    - role: alextio.user_devtools.claude_code
-
-# The user_devtools roles put their commands in ~/.local/bin, and the go,
-# nodejs and pnpm roles also put scripts in ~/.config/shell.d/. The roles
-# do not change your shell configuration, so bash cannot find these
-# commands until ~/.bashrc loads them. This play adds three lines to dev's
-# ~/.bashrc: the first turns on tab completion, the second adds
-# ~/.local/bin to PATH, and the third loads the scripts. blockinfile writes
-# the lines one time and leaves them as they are when the play runs again.
-# If you use zsh, change the path to ~/.zshrc and remove the first line.
-- name: Put the installed commands on dev's PATH
-  hosts: dev_servers
-  remote_user: dev
-  tasks:
-    - name: Load ~/.local/bin and ~/.config/shell.d/ from ~/.bashrc
-      ansible.builtin.blockinfile:
-        path: ~/.bashrc
-        create: true
-        mode: "0644"
-        marker: "# {mark} alextio.user_devtools shell setup"
-        block: |
-          [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
-          export PATH="$HOME/.local/bin:$PATH"
-          for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
-```
-
-After the playbook runs, open a new terminal as `dev` and run
-`command -v gh kubectl claude` to make sure that bash finds the tools.
-
-You can take a look at the
-[playbooks I've written](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks).
+- Add `--check --diff` to `ansible-playbook` to see what it would
+  change without changing it.
+- For a setup you'll keep, pin each collection to a release, as each
+  collection's README shows
+  ([User Devtools](ansible_collections/alextio/user_devtools/README.md#example),
+  [Sudo Devtools](ansible_collections/alextio/sudo_devtools/README.md#example)).
+- See the
+  [playbooks I've written for my homelab](https://github.com/alextio/my-homelab/tree/main/02-ansible/playbooks).
 
 ## Collections
 
 ### User Devtools
 
 [`alextio.user_devtools`](ansible_collections/alextio/user_devtools/)
-holds only roles that need no sudo: each one installs into the user's
-`$HOME`. For example:
+holds only roles that need no sudo. Everything goes into the user's
+home directory:
+
+- Release files unpack to `~/.local/opt/<tool>/<version>/`.
+- Commands are linked into `~/.local/bin/`, and bash completions go in
+  `~/.local/share/bash-completion/completions/`.
+- Tools that need more than a link (`go`, `nodejs`, `pnpm`) get a
+  script in `~/.config/shell.d/`.
+- Settings, such as the telemetry switches, go where the tool reads
+  them: `~/.claude/settings.json` for Claude Code, for example.
+- Services (`t3code`, `orca`) are systemd user units in
+  `~/.config/systemd/user/`.
+
+For example:
 
 - `claude_code`: Claude Code
 - `nodejs`: Node.js and npm, through nvm
@@ -145,19 +153,13 @@ depend on. For example:
 
 ## Principles
 
-Both collections follow the same rules, checked in CI:
-
-- **Pinned and verified.** Every release file has a pinned version and a
-  SHA-256 checksum per platform, kept in the role. Nothing fetches a
-  checksum from the release server at install time.
-- **Telemetry off.** Each role turns off the telemetry and error
-  reporting of what it installs, and its test checks that.
-- **Generic defaults.** Beyond those two, a role holds no opinions:
-  extra packages, plugins and services default to empty or off.
-- **Check mode works** on a fresh host, where nothing is installed yet.
-- **Tested.** Every role has a Molecule scenario (converge, idempotence,
-  verify) in a Debian 13 container with systemd. `ansible-lint` runs on
-  the production profile and `yamllint --strict`, with no ignore file.
+- **Pinned and verified.** Every download has a pinned version and a
+  checksum.
+- **Telemetry off.** Every role turns it off.
+- **Generic defaults.** Extras such as packages and plugins default to
+  none.
+- **Check mode works**, even on a fresh host.
+- **Tested.** Every role is linted and tested in CI.
 
 ## Repository layout
 
@@ -165,6 +167,7 @@ Both collections follow the same rules, checked in CI:
 ansible_collections/alextio/
   user_devtools/       galaxy.yml, README.md, CHANGELOG.md, roles/
   sudo_devtools/       galaxy.yml, README.md, CHANGELOG.md, roles/
+examples/              requirements.yml and example playbooks
 molecule/              settings every scenario shares
 scripts/               checksum bumps, commit checks, CI's scenario matrix
 justfile               lint, molecule, bump, build

@@ -1,0 +1,61 @@
+---
+# user_devtools roles, no sudo needed, on Linux or macOS. Uncomment the
+# tools you want. For every role in both collections (Linux only), run
+# full-example.yml.
+- name: Install user devtool roles
+  hosts: localhost
+  roles:
+    - role: alextio.user_devtools.gh
+    # - role: alextio.user_devtools.claude_code
+    # - role: alextio.user_devtools.pi
+    # - role: alextio.user_devtools.antigravity_cli
+    # - role: alextio.user_devtools.t3code
+    # - role: alextio.user_devtools.orca
+    # - role: alextio.user_devtools.argocd_cli
+    # - role: alextio.user_devtools.bws
+    # - role: alextio.user_devtools.helm
+    # - role: alextio.user_devtools.k9s
+    # - role: alextio.user_devtools.kind
+    # - role: alextio.user_devtools.kubectl
+    # - role: alextio.user_devtools.tofu
+    # - role: alextio.user_devtools.go
+    # - role: alextio.user_devtools.nodejs
+    # - role: alextio.user_devtools.pnpm
+    # - role: alextio.user_devtools.python
+    # - role: alextio.user_devtools.uv
+    # - role: alextio.user_devtools.cargo_binstall
+    # - role: alextio.user_devtools.just
+    # - role: alextio.user_devtools.mise
+    # - role: alextio.user_devtools.ripgrep
+    # - role: alextio.user_devtools.shellcheck
+    # - role: alextio.user_devtools.pre_commit
+    # - role: alextio.user_devtools.ansible_core
+    # - role: alextio.user_devtools.ansible_lint
+    # - role: alextio.user_devtools.molecule
+
+- name: Put the installed commands on your PATH in bash
+  hosts: localhost
+  tasks:
+    - name: Load ~/.local/bin and ~/.config/shell.d/ from ~/.bashrc
+      ansible.builtin.blockinfile:
+        path: ~/.bashrc
+        create: true
+        mode: "0644"
+        marker: "# {mark} alextio.user_devtools shell setup"
+        block: |
+          [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+          export PATH="$HOME/.local/bin:$PATH"
+          for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
+
+- name: Put the installed commands on your PATH in zsh
+  hosts: localhost
+  tasks:
+    - name: Load ~/.local/bin and ~/.config/shell.d/ from ~/.zshrc
+      ansible.builtin.blockinfile:
+        path: ~/.zshrc
+        create: true
+        mode: "0644"
+        marker: "# {mark} alextio.user_devtools shell setup"
+        block: |
+          export PATH="$HOME/.local/bin:$PATH"
+          for f in ~/.config/shell.d/*.sh(N); do [ -r "$f" ] && . "$f"; done; unset f

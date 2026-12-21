@@ -1,0 +1,5 @@
+---
+# Pin each collection to a release with `version:`, as its README shows.
+collections:
+  - name: alextio.user_devtools
+  - name: alextio.sudo_devtools

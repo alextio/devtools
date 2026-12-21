@@ -29,6 +29,10 @@ kernel settings (sysctls, modules), since they belong to the host.
   (`base.yml`, `prepare.yml`, `requirements.yml`).
 - `ansible.cfg`: makes the repo root a collections root, so full role
   names resolve to this checkout for ansible and ansible-lint.
+- `examples/`: `requirements.yml` and the `localhost` playbooks the
+  root README's "Install" runs. Add each new role to `full-example.yml`,
+  and each new `user_devtools` role, commented out, to
+  `basic-example.yml`.
 - `scripts/`: `bump-release.sh` (checksums), `check-commit-msg.sh`,
   `molecule-matrix.sh` (which scenarios CI runs).
 - `justfile`: `just lint`, `just molecule <collection> <role> [scenario]`,

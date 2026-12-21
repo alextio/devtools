@@ -1,0 +1,85 @@
+---
+- name: Install sudo devtool roles
+  hosts: localhost
+  become: true
+  pre_tasks:
+    # service_mgr says systemd once the package is installed, even in a
+    # container where systemd isn't running. This folder exists only when it is.
+    - name: Check whether systemd is running
+      ansible.builtin.stat:
+        path: /run/systemd/system
+      register: systemd_running
+  roles:
+    - role: alextio.sudo_devtools.base_packages
+      vars:
+        base_packages_install: [curl, git, tmux]
+    - role: alextio.sudo_devtools.chromium_deps
+    # These three need systemd, and qemu_guest_agent needs a QEMU/KVM VM.
+    - role: alextio.sudo_devtools.memory_guard
+      when: systemd_running.stat.exists
+    - role: alextio.sudo_devtools.qemu_guest_agent
+      when: systemd_running.stat.exists and ansible_facts['virtualization_type'] == 'kvm'
+    - role: alextio.sudo_devtools.user_linger
+      when: systemd_running.stat.exists
+      vars:
+        user_linger_enabled: ["{{ ansible_facts['env']['SUDO_USER'] }}"]
+
+- name: Install user devtool roles
+  hosts: localhost
+  roles:
+    - role: alextio.user_devtools.claude_code
+    - role: alextio.user_devtools.pi
+    - role: alextio.user_devtools.antigravity_cli
+    - role: alextio.user_devtools.t3code
+    - role: alextio.user_devtools.orca
+    - role: alextio.user_devtools.argocd_cli
+    - role: alextio.user_devtools.bws
+    - role: alextio.user_devtools.helm
+    - role: alextio.user_devtools.k9s
+    - role: alextio.user_devtools.kind
+    - role: alextio.user_devtools.kubectl
+    - role: alextio.user_devtools.tofu
+    - role: alextio.user_devtools.go
+    - role: alextio.user_devtools.nodejs
+    - role: alextio.user_devtools.pnpm
+    - role: alextio.user_devtools.python
+    - role: alextio.user_devtools.uv
+    - role: alextio.user_devtools.gh
+    - role: alextio.user_devtools.cargo_binstall
+    - role: alextio.user_devtools.just
+    - role: alextio.user_devtools.mise
+    - role: alextio.user_devtools.ripgrep
+    - role: alextio.user_devtools.shellcheck
+    - role: alextio.user_devtools.pre_commit
+    - role: alextio.user_devtools.ansible_core
+    - role: alextio.user_devtools.ansible_lint
+    - role: alextio.user_devtools.molecule
+
+# The roles never edit your shell's rc files, so these two plays add
+# ~/.local/bin and the scripts in ~/.config/shell.d/ to ~/.bashrc and ~/.zshrc.
+- name: Put the installed commands on your PATH in bash
+  hosts: localhost
+  tasks:
+    - name: Load ~/.local/bin and ~/.config/shell.d/ from ~/.bashrc
+      ansible.builtin.blockinfile:
+        path: ~/.bashrc
+        create: true
+        mode: "0644"
+        marker: "# {mark} alextio.user_devtools shell setup"
+        block: |
+          [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+          export PATH="$HOME/.local/bin:$PATH"
+          for f in ~/.config/shell.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
+
+- name: Put the installed commands on your PATH in zsh
+  hosts: localhost
+  tasks:
+    - name: Load ~/.local/bin and ~/.config/shell.d/ from ~/.zshrc
+      ansible.builtin.blockinfile:
+        path: ~/.zshrc
+        create: true
+        mode: "0644"
+        marker: "# {mark} alextio.user_devtools shell setup"
+        block: |
+          export PATH="$HOME/.local/bin:$PATH"
+          for f in ~/.config/shell.d/*.sh(N); do [ -r "$f" ] && . "$f"; done; unset f
