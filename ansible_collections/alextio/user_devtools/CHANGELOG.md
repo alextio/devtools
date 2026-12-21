@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/alextio/devtools/compare/user_devtools-v0.5.0...user_devtools-v0.6.0) (2026-12-21)
+
+
+### Features
+
+* **user_devtools:** support rhel 9 and newer ([#52](https://github.com/alextio/devtools/issues/52)) ([74ab652](https://github.com/alextio/devtools/commit/74ab652f3ec85ac2fc20722ab0d3273e28f64482))
+
+
+### Bug Fixes
+
+* **user_devtools:** retry release_install downloads ([#54](https://github.com/alextio/devtools/issues/54)) ([fd61a77](https://github.com/alextio/devtools/commit/fd61a771bff3ea3e1b0bfff5491863b193a39214)), closes [#50](https://github.com/alextio/devtools/issues/50)
+
 ## [0.5.0](https://github.com/alextio/devtools/compare/user_devtools-v0.4.0...user_devtools-v0.5.0) (2026-12-18)
 
 
