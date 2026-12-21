@@ -6,10 +6,20 @@
 - name: Prepare the test host
   hosts: all
   tasks:
-    - name: Install what the hosts already have
+    # The README's host prerequisites, and the tools the tests use.
+    # dbus-user-session gives Debian the per-user bus; RHEL's dbus has it.
+    # libatomic is for Node.js (roles/nodejs); Debian's image has it.
+    - name: Install what the hosts already have (Debian)
       ansible.builtin.apt:
         name: [acl, bash-completion, ca-certificates, curl, dbus-user-session, git, sudo, tar, gzip]
         update_cache: true
+      when: ansible_facts['os_family'] == 'Debian'
+
+    # The image has curl-minimal, which provides curl.
+    - name: Install what the hosts already have (RHEL)
+      ansible.builtin.dnf:
+        name: [acl, bash-completion, ca-certificates, git, sudo, tar, gzip, libatomic]
+      when: ansible_facts['os_family'] == 'RedHat'
 
     - name: Create the test user
       ansible.builtin.user:

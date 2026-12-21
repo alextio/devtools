@@ -32,6 +32,26 @@
         path: "{{ ansible_facts['env']['HOME'] }}/.nvm-install.sh"
         state: absent
 
+# Node.js's Linux binaries load libatomic.so.1. Minimal RHEL hosts don't
+# have it, and installing it needs root.
+- name: Look for libatomic
+  ansible.builtin.command: /sbin/ldconfig -p
+  register: nodejs_ldconfig
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: ansible_facts['system'] == 'Linux'
+
+- name: Require libatomic
+  ansible.builtin.assert:
+    that: "'libatomic.so.1' in nodejs_ldconfig.stdout"
+    fail_msg: >-
+      Node.js needs libatomic.so.1, which this host doesn't have. Install
+      it as root ({{ 'apt install libatomic1' if ansible_facts['os_family'] == 'Debian'
+      else 'dnf install libatomic' }}) and run the play again.
+    quiet: true
+  when: ansible_facts['system'] == 'Linux'
+
 - name: Install Node.js versions
   ansible.builtin.shell:
     cmd: "{{ nodejs_nvm }} nvm install {{ item | quote }}"

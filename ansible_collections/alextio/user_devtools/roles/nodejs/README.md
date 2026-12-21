@@ -10,6 +10,10 @@ which loads nvm in interactive shells.
 ## Requirements
 
 - Linux or macOS, with `bash`, `curl` and `git`.
+- On Linux, `libatomic.so.1`, which Node.js's binaries load: `libatomic`
+  on RHEL (often missing on minimal hosts), `libatomic1` on Debian and
+  Ubuntu. Installing it needs root; the role stops with the command if it's
+  missing.
 - No `become`: run the play as the user who gets the tool.
 
 ## Role variables

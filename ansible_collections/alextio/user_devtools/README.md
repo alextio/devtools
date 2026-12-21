@@ -15,6 +15,7 @@
 <p align="center">
   <img alt="Debian 13" src="https://img.shields.io/badge/Debian-13-A81D33?logo=debian&logoColor=white">
   <img alt="Ubuntu 24.04" src="https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white">
+  <img alt="RHEL 9 and newer" src="https://img.shields.io/badge/RHEL-9%2B-EE0000?logo=redhat&logoColor=white">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white">
   <img alt="x86_64 and arm64" src="https://img.shields.io/badge/arch-x86__64%20%7C%20arm64-555555">
 </p>
@@ -34,8 +35,18 @@ That includes AI coding agents: [Claude Code](roles/claude_code), the
 [Orca](roles/orca), next to the usual CLI tools for Kubernetes,
 infrastructure and everyday development.
 
-Supported: Debian 13 (trixie), Ubuntu 24.04 (noble) and macOS, on x86_64
-and aarch64 (arm64).
+Supported: Debian 13 (trixie), Ubuntu 24.04 (noble), RHEL 9 and newer
+(and its rebuilds, such as Rocky Linux and AlmaLinux) and macOS, on x86_64
+and aarch64 (arm64). The tests run on Debian 13 and Rocky Linux 9.
+
+The roles install no system packages, so the host needs a few already.
+Ask whoever has root to install them once:
+
+| Package | For | Debian, Ubuntu | RHEL |
+|---------|-----|----------------|------|
+| `bash-completion` | the completion files the roles install | `bash-completion` | `bash-completion` |
+| `acl` | a play that switches users with `become_user` | `acl` | `acl` |
+| libatomic | Node.js (`nodejs`, and `pi`, which uses it) | `libatomic1` (usually there) | `libatomic` |
 
 ## Install
 

@@ -15,6 +15,7 @@
 <p align="center">
   <img alt="Debian" src="https://img.shields.io/badge/Debian-12%20%7C%2013-A81D33?logo=debian&logoColor=white">
   <img alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04-E95420?logo=ubuntu&logoColor=white">
+  <img alt="RHEL 9 and newer" src="https://img.shields.io/badge/RHEL%209%2B-user__devtools-EE0000?logo=redhat&logoColor=white">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-user__devtools-000000?logo=apple&logoColor=white">
   <img alt="Conventional Commits" src="https://img.shields.io/badge/commits-conventional-FE5196?logo=conventionalcommits&logoColor=white">
   <img alt="release-please" src="https://img.shields.io/badge/releases-release--please-4285F4">

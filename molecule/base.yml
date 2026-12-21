@@ -3,7 +3,8 @@
 # Run from a role:
 #   cd ansible_collections/alextio/<collection>/roles/<role>
 #   molecule -c ../../../../../molecule/base.yml test
-# or `just molecule <collection> <role>`.
+# or `just molecule <collection> <role>`. Prefix MOLECULE_DISTRO=rockylinux9
+# to test on Rocky Linux 9.
 # Needs Docker; CI runs it, the dev container can't (no container runtime).
 dependency:
   name: galaxy
@@ -12,9 +13,10 @@ dependency:
 driver:
   name: docker
 platforms:
-  # Debian 13 with systemd as PID 1, so systemd user services work.
-  - name: debian13
-    image: geerlingguy/docker-debian13-ansible:latest
+  # A geerlingguy image with systemd as PID 1, so systemd user services
+  # work. MOLECULE_DISTRO picks it: debian13 (the default) or rockylinux9.
+  - name: ${MOLECULE_DISTRO:-debian13}
+    image: geerlingguy/docker-${MOLECULE_DISTRO:-debian13}-ansible:latest
     pre_build_image: true
     command: ""
     privileged: true
