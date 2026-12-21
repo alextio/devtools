@@ -125,7 +125,9 @@ role in `meta/main.yml` (see `pre_commit` → `uv`, `pi` → `nodejs`).
 - `just molecule <collection> <role> [scenario]`: converge, idempotence
   and verify in a Debian 13 container with systemd, as user `tester`
   (uid 1000) with lingering and the README's shell setup
-  (`molecule/prepare.yml`). Needs Docker; run `just deps` first.
+  (`molecule/prepare.yml`). `MOLECULE_DISTRO=rockylinux9` in front tests
+  on Rocky Linux 9 instead; CI runs `user_devtools` scenarios on both.
+  Needs Docker; run `just deps` first.
 - **What CI tests.** `scripts/molecule-matrix.sh` picks the scenarios:
   those of the roles a PR changes (any file but `*.md`), plus every role
   that names a changed role by full name (in `import_role`,

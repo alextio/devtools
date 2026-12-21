@@ -4,7 +4,7 @@ name: ci
 # Lint, secrets, the collection build and the Molecule scenarios of the
 # roles a change touches (scripts/molecule-matrix.sh). The ruleset on main
 # requires lint, gitleaks, build and molecule-ok (the matrix jobs are named
-# per scenario, so molecule-ok stands for them). Run it by hand
+# per scenario and distro, so molecule-ok stands for them). Run it by hand
 # (workflow_dispatch) to test every scenario.
 on:
   pull_request:
@@ -120,7 +120,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.scenarios.outputs.matrix) }}
-    name: molecule ${{ matrix.collection }} ${{ matrix.role }} ${{ matrix.scenario }}
+    name: molecule ${{ matrix.collection }} ${{ matrix.role }} ${{ matrix.scenario }} ${{ matrix.distro }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -131,6 +131,8 @@ jobs:
         run: ansible-galaxy collection install -r molecule/requirements.yml -p .ansible/collections
       - name: molecule test
         working-directory: ansible_collections/alextio/${{ matrix.collection }}/roles/${{ matrix.role }}
+        env:
+          MOLECULE_DISTRO: ${{ matrix.distro }}
         run: molecule -c "$GITHUB_WORKSPACE/molecule/base.yml" test -s ${{ matrix.scenario }}
 
   # The one Molecule check the ruleset requires. Passes when every selected

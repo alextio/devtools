@@ -2,7 +2,8 @@
 # Usage: scripts/molecule-matrix.sh [<base>]
 #
 # Prints the Molecule scenarios CI should run, as a JSON array of
-# {collection, role, scenario}. Explains its choice on stderr.
+# {collection, role, scenario, distro}: one entry per distro the
+# collection supports (MOLECULE_DISTRO in molecule/base.yml). Explains its choice on stderr.
 #
 # With no <base>, every scenario. With a <base> commit, only the scenarios
 # of roles changed since <base> (files other than *.md under
@@ -18,6 +19,8 @@ root=ansible_collections/alextio
 shared='^(molecule/|ansible\.cfg$|\.github/workflows/ci\.yml$|scripts/molecule-matrix\.sh$)'
 
 declare -A selected=()
+# The distros each collection's scenarios run on.
+declare -A distros=([user_devtools]="debian13 rockylinux9" [sudo_devtools]="debian13")
 
 select_all() {
   local dir
@@ -72,7 +75,10 @@ for dir in "${!selected[@]}"; do
   for f in "$dir"/molecule/*/molecule.yml; do
     [[ -f $f ]] || continue
     IFS=/ read -r _ _ collection _ role _ scenario _ <<< "$f"
-    jq -cn --arg collection "$collection" --arg role "$role" --arg scenario "$scenario" \
-      '{collection: $collection, role: $role, scenario: $scenario}'
+    for distro in ${distros[$collection]:-debian13}; do
+      jq -cn --arg collection "$collection" --arg role "$role" --arg scenario "$scenario" \
+        --arg distro "$distro" \
+        '{collection: $collection, role: $role, scenario: $scenario, distro: $distro}'
+    done
   done
-done | jq -cs 'sort_by(.collection, .role, .scenario)'
+done | jq -cs 'sort_by(.collection, .role, .scenario, .distro)'
