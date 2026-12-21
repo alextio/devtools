@@ -7,7 +7,7 @@ Ansible collections, each published to Galaxy on its own:
   Users and the shell setup the roles expect are in its
   [README.md](ansible_collections/alextio/user_devtools/README.md).
 - `alextio.sudo_devtools`: roles that need root (`become: true`), for
-  Debian and Ubuntu. Its
+  Debian, Ubuntu, and RHEL 9 and newer. Its
   [README.md](ansible_collections/alextio/sudo_devtools/README.md) says
   how its defaults differ.
 
