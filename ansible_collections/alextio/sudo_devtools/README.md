@@ -37,7 +37,11 @@ without root. Run this collection once per machine, then that one per
 user.
 
 Supported: Debian 12 (bookworm) and 13 (trixie), Ubuntu 22.04 (jammy) and
-24.04 (noble), with apt and systemd.
+24.04 (noble), with apt and systemd. RHEL 9 and newer isn't supported
+yet ([#47](https://github.com/alextio/devtools/issues/47)); there,
+install the packages `user_devtools` needs with dnf, as its
+[README](https://github.com/alextio/devtools/blob/main/ansible_collections/alextio/user_devtools/README.md)
+lists.
 
 ## Install
 

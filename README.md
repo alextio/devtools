@@ -76,6 +76,24 @@ ansible-playbook full-example.yml --ask-become-pass
 bash -ic 'command -v gh kubectl claude'   # prints the path of each tool
 ```
 
+### On RHEL 9 and newer
+
+For RHEL, Rocky Linux or AlmaLinux 9 and newer. `sudo_devtools` doesn't
+support them yet ([#47](https://github.com/alextio/devtools/issues/47)),
+so install the system packages the user roles expect, then run the basic
+example. It installs only `gh`, and lists every other role commented out.
+
+```sh
+sudo dnf install bash-completion acl libatomic
+ansible-galaxy collection install alextio.user_devtools
+curl -fsSLO https://raw.githubusercontent.com/alextio/devtools/main/examples/basic-example.yml
+ansible-playbook basic-example.yml
+bash -ic 'command -v gh'   # prints the path to gh
+```
+
+To add tools, uncomment their roles in `basic-example.yml` and run it
+again.
+
 ### On macOS
 
 `sudo_devtools` is for Debian and Ubuntu only, so run the basic example.
@@ -107,8 +125,8 @@ again.
 ### User Devtools
 
 [`alextio.user_devtools`](ansible_collections/alextio/user_devtools/)
-holds only roles that need no sudo. Everything goes into the user's
-home directory:
+holds only roles that need no sudo. They run on Debian, Ubuntu, RHEL 9
+and newer, and macOS. Everything goes into the user's home directory:
 
 - Release files unpack to `~/.local/opt/<tool>/<version>/`.
 - Commands are linked into `~/.local/bin/`, and bash completions go in
@@ -140,7 +158,8 @@ Telemetry is off by default, unless the role's README says otherwise.
 ### Sudo Devtools
 
 [`alextio.sudo_devtools`](ansible_collections/alextio/sudo_devtools/)
-holds the roles that need sudo. They install few tools of their own:
+holds the roles that need sudo, for Debian and Ubuntu. They install few
+tools of their own:
 they configure the system and install the libraries the per-user tools
 depend on. For example:
 
