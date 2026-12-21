@@ -11,6 +11,9 @@ server nobody logs in to.
 ## Requirements
 
 - Linux with systemd-logind.
+- systemd running. Every task is tagged `systemd`: where systemd isn't
+  running (most containers), `--skip-tags systemd` skips the role.
+  Without it, the role stops at its first task and says so.
 - Root: run the play with `become: true`.
 - The users exist.
 

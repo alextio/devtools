@@ -16,7 +16,10 @@ The rules below are written for `user_devtools`. In `sudo_devtools`,
 (packages come from apt). Every other rule does: check mode on a fresh
 host, role-prefixed variables, argument specs, lint, no hardcoded
 secrets. Also: inside a container, a `sudo_devtools` role doesn't apply
-kernel settings (sysctls, modules), since they belong to the host.
+kernel settings (sysctls, modules), since they belong to the host. A
+role that needs systemd running wraps its tasks in a block tagged
+`systemd` whose first tasks stop the role, with a message naming
+`--skip-tags systemd`, when `/run/systemd/system` is missing.
 
 ## Layout
 
