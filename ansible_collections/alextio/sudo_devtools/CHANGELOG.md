@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/alextio/devtools/compare/sudo_devtools-v0.3.0...sudo_devtools-v0.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **sudo_devtools:** tag the roles that need systemd ([#53](https://github.com/alextio/devtools/issues/53)) ([345eecc](https://github.com/alextio/devtools/commit/345eeccf7416de36dfec5b0ae048804b24989482)), closes [#49](https://github.com/alextio/devtools/issues/49)
+
 ## [0.3.0](https://github.com/alextio/devtools/compare/sudo_devtools-v0.2.0...sudo_devtools-v0.3.0) (2026-12-17)
 
 
