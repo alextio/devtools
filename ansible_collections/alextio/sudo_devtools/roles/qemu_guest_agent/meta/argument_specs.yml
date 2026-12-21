@@ -8,5 +8,5 @@ argument_specs:
         backups and shut it down cleanly.
       - Starts the agent when the VM has its virtio port, that is when the
         guest agent option is on for the VM. Otherwise it only installs it.
-      - Debian and Ubuntu. Needs root (become).
+      - Debian, Ubuntu, and RHEL 9 or newer. Needs root (become).
     options: {}

@@ -1,6 +1,8 @@
 ---
-# apt packages to install, and to remove (not purge).
+# Packages to install, and to remove (not purge), by the names of the
+# host's package manager (apt or dnf).
 base_packages_install: []
 base_packages_remove: []
-# Seconds an apt cache stays fresh before the role updates it.
+# Seconds an apt cache stays fresh before the role updates it. apt only:
+# dnf refreshes its metadata on its own.
 base_packages_cache_valid_time: 3600

@@ -19,11 +19,30 @@
           containers). Run the play with --skip-tags systemd to skip it.
         quiet: true
 
-    - name: Install the guest agent
+    - name: Require Debian, Ubuntu or RHEL 9 or newer
+      ansible.builtin.assert:
+        that: >-
+          ansible_facts.os_family == 'Debian'
+          or (ansible_facts.os_family == 'RedHat'
+            and ansible_facts.distribution_major_version | int >= 9)
+        fail_msg: >-
+          qemu_guest_agent supports Debian, Ubuntu and RHEL 9 or newer (found:
+          {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}).
+        quiet: true
+
+    # dnf refreshes its own metadata when it's stale; apt needs telling.
+    # A fresher cache changes nothing on the host, so it isn't reported.
+    - name: Update the apt cache
       ansible.builtin.apt:
-        name: qemu-guest-agent
         update_cache: true
         cache_valid_time: 3600
+      changed_when: false
+      when: ansible_facts.os_family == 'Debian'
+
+    # Same package, unit and port on Debian and RHEL.
+    - name: Install the guest agent
+      ansible.builtin.package:
+        name: qemu-guest-agent
       register: qemu_guest_agent_install
 
     - name: Look for the guest agent's virtio port

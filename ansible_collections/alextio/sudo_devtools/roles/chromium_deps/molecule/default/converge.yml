@@ -5,4 +5,6 @@
   roles:
     - role: alextio.sudo_devtools.chromium_deps
       vars:
-        chromium_deps_extra: [fonts-noto-color-emoji]
+        chromium_deps_extra: >-
+          {{ ['google-noto-emoji-color-fonts'] if ansible_facts.os_family == 'RedHat'
+             else ['fonts-noto-color-emoji'] }}

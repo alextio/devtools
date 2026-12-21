@@ -10,9 +10,16 @@ agent option is on (Proxmox: the VM's Options, QEMU Guest Agent; it takes
 a VM restart). Without the port the role only installs the agent, and
 udev starts it once the port appears.
 
+On RHEL, the package's `/etc/sysconfig/qemu-ga` blocks some commands by
+default: running programs in the guest (`guest-exec`) and reading or
+writing its files (`guest-file-*`). What Proxmox and libvirt use (IP
+addresses, freezing filesystems, shutdown) works. The role leaves that
+file as RHEL ships it; to allow more, edit its `FILTER_RPC_ARGS`.
+
 ## Requirements
 
-- Debian or Ubuntu.
+- Debian, Ubuntu, or RHEL 9 or newer (and its rebuilds, such as Rocky
+  Linux and AlmaLinux).
 - systemd running. Every task is tagged `systemd`: where systemd isn't
   running (most containers), `--skip-tags systemd` skips the role.
   Without it, the role stops at its first task and says so.

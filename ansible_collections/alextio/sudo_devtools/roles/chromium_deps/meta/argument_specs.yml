@@ -4,14 +4,15 @@ argument_specs:
     short_description: Install the libraries headless Chromium needs
     description:
       - Installs the shared libraries headless Chromium loads, and a base
-        font, from apt, so a browser that Playwright or Puppeteer downloads
-        per user runs. The same as `playwright install-deps chromium`.
-      - Picks the package names per release (the t64 names on Debian 13
-        and Ubuntu 24.04 or newer).
+        font, with apt or dnf, so a browser that Playwright or Puppeteer
+        downloads per user runs. The same as `playwright install-deps
+        chromium`.
+      - Picks the package names per distribution and release (the t64
+        names on Debian 13 and Ubuntu 24.04 or newer).
       - Doesn't install a browser.
-      - Debian and Ubuntu. Needs root (become).
+      - Debian, Ubuntu, and RHEL 9 or newer. Needs root (become).
     options:
       chromium_deps_extra:
         type: list
         elements: str
-        description: More apt packages to install, such as fonts.
+        description: More packages to install, by the host's package names, such as fonts.

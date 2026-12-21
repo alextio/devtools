@@ -7,13 +7,13 @@ Ansible collections, each published to Galaxy on its own:
   Users and the shell setup the roles expect are in its
   [README.md](ansible_collections/alextio/user_devtools/README.md).
 - `alextio.sudo_devtools`: roles that need root (`become: true`), for
-  Debian and Ubuntu. Its
+  Debian, Ubuntu, and RHEL 9 and newer. Its
   [README.md](ansible_collections/alextio/sudo_devtools/README.md) says
   how its defaults differ.
 
 The rules below are written for `user_devtools`. In `sudo_devtools`,
 "no sudo" and the PATH rule don't apply, and neither does `release_install`
-(packages come from apt). Every other rule does: check mode on a fresh
+(packages come from apt or dnf). Every other rule does: check mode on a fresh
 host, role-prefixed variables, argument specs, lint, no hardcoded
 secrets. Also: inside a container, a `sudo_devtools` role doesn't apply
 kernel settings (sysctls, modules), since they belong to the host. A
@@ -129,7 +129,7 @@ role in `meta/main.yml` (see `pre_commit` → `uv`, `pi` → `nodejs`).
   and verify in a Debian 13 container with systemd, as user `tester`
   (uid 1000) with lingering and the README's shell setup
   (`molecule/prepare.yml`). `MOLECULE_DISTRO=rockylinux9` in front tests
-  on Rocky Linux 9 instead; CI runs `user_devtools` scenarios on both.
+  on Rocky Linux 9 instead; CI runs every scenario on both.
   Needs Docker; run `just deps` first.
 - **What CI tests.** `scripts/molecule-matrix.sh` picks the scenarios:
   those of the roles a PR changes (any file but `*.md`), plus every role

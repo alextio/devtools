@@ -1,14 +1,25 @@
 ---
-- name: Require Debian or Ubuntu
+- name: Require Debian, Ubuntu or RHEL 9 or newer
   ansible.builtin.assert:
-    that: ansible_facts.distribution in ['Debian', 'Ubuntu']
+    that: >-
+      ansible_facts.distribution in ['Debian', 'Ubuntu']
+      or (ansible_facts.os_family == 'RedHat'
+        and ansible_facts.distribution_major_version | int >= 9)
     fail_msg: >-
-      chromium_deps knows the package names of Debian and Ubuntu only
-      (found: {{ ansible_facts.distribution }}).
+      chromium_deps knows the package names of Debian, Ubuntu and RHEL 9 or
+      newer only (found: {{ ansible_facts.distribution }}
+      {{ ansible_facts.distribution_version }}).
     quiet: true
 
-- name: Install headless Chromium's libraries
+# dnf refreshes its own metadata when it's stale; apt needs telling.
+# A fresher cache changes nothing on the host, so it isn't reported.
+- name: Update the apt cache
   ansible.builtin.apt:
-    name: "{{ chromium_deps_packages }}"
     update_cache: true
     cache_valid_time: 3600
+  changed_when: false
+  when: ansible_facts.os_family == 'Debian'
+
+- name: Install headless Chromium's libraries
+  ansible.builtin.package:
+    name: "{{ chromium_deps_packages }}"

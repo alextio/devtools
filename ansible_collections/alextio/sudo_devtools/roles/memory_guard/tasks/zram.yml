@@ -1,10 +1,32 @@
 ---
 - name: Install zram-generator
-  ansible.builtin.apt:
-    name: systemd-zram-generator
-    update_cache: true
-    cache_valid_time: 3600
+  ansible.builtin.package:
+    name: "{{ memory_guard_zram_package }}"
   when: memory_guard_zram_enabled
+
+# zram-generator reads zram-size expressions from 1.0 on, and ignores the
+# key before that. RHEL 9.0 to 9.7 ship 0.3.2.
+- name: Read the installed zram-generator's version
+  ansible.builtin.package_facts:
+  when:
+    - memory_guard_zram_enabled
+    - ansible_facts.os_family == 'RedHat'
+
+- name: Require zram-generator 1.0 or newer
+  ansible.builtin.assert:
+    that: >-
+      memory_guard_zram_package not in ansible_facts.packages
+      or ansible_facts.packages[memory_guard_zram_package][0].version is version('1.0', '>=')
+    fail_msg: >-
+      {{ memory_guard_zram_package }}
+      {{ ansible_facts.packages[memory_guard_zram_package][0].version | default('') }}
+      ignores zram-size, which needs 1.0 or newer. Update it (dnf update
+      {{ memory_guard_zram_package }}; RHEL 9.8 ships 1.1.2), or set
+      memory_guard_zram_enabled to false.
+    quiet: true
+  when:
+    - memory_guard_zram_enabled
+    - ansible_facts.os_family == 'RedHat'
 
 - name: Configure the zram device
   ansible.builtin.template:
@@ -22,6 +44,16 @@
     state: absent
   when: not memory_guard_zram_enabled
   notify: Stop zram
+
+# procps creates it, and minimal images (Rocky Linux's) lack procps.
+- name: Create the sysctl.d directory
+  ansible.builtin.file:
+    path: "{{ memory_guard_sysctl_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: memory_guard_zram_enabled
 
 - name: Tune swap for zram
   ansible.builtin.template:
