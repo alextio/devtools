@@ -1,0 +1,44 @@
+---
+- name: Install bun
+  ansible.builtin.import_role:
+    name: alextio.user_devtools.release_install
+  vars:
+    release_install_name: bun
+    release_install_version: "{{ bun_version }}"
+    release_install_url: "{{ bun_url }}"
+    release_install_sha256: "{{ bun_sha256[bun_target] }}"
+    release_install_links:
+      bun: "{{ bun_asset }}/bun"
+    release_install_completion:
+      bun: [completions]
+    release_install_environment: "{{ bun_privacy_env }}"
+  # `bun completions` prints the completion of the shell named in $SHELL.
+  environment:
+    SHELL: /bin/bash
+
+# The release has no bunx: it's the same binary under another name. A link
+# to the bun wrapper would lose that name, so this runs `bun x` instead.
+- name: Install bunx
+  ansible.builtin.template:
+    src: bunx.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/bin/bunx"
+    mode: "0755"
+    follow: false
+
+- name: Create BUN_INSTALL/bin
+  ansible.builtin.file:
+    path: "{{ bun_home }}/bin"
+    state: directory
+    mode: "0755"
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+- name: Put bun's global commands on PATH
+  ansible.builtin.template:
+    src: bun.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/bun.sh"
+    mode: "0644"

@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Install bun and bunx from bun's release files
+    options:
+      bun_version:
+        type: str
+        description: bun release to install.
+      bun_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      bun_home:
+        type: str
+        description: BUN_INSTALL, where global packages go.
+      bun_privacy_env:
+        type: dict
+        description: Environment bun and bunx always run with, to keep telemetry and crash reports off.

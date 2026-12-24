@@ -1,0 +1,4 @@
+#!/bin/sh
+# Managed by Ansible (roles/bun). bunx is `bun x`; the bun command sets the
+# environment.
+exec {{ (ansible_facts['env']['HOME'] ~ '/.local/bin/bun') | quote }} x "$@"

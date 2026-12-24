@@ -1,0 +1,7 @@
+---
+# Derived values; edit defaults/main.yml instead.
+bun_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+bun_asset: >-
+  {{ {'linux_x86_64': 'bun-linux-x64', 'linux_aarch64': 'bun-linux-aarch64',
+      'darwin_x86_64': 'bun-darwin-x64', 'darwin_arm64': 'bun-darwin-aarch64'}[bun_target] }}
+bun_url: https://github.com/oven-sh/bun/releases/download/bun-v{{ bun_version }}/{{ bun_asset }}.zip

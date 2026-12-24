@@ -130,7 +130,7 @@ and newer, and macOS. Everything goes into the user's home directory:
 - Release files unpack to `~/.local/opt/<tool>/<version>/`.
 - Commands are linked into `~/.local/bin/`, and bash completions go in
   `~/.local/share/bash-completion/completions/`.
-- Tools that need more than a link (`go`, `nodejs`, `pnpm`) get a
+- Tools that need more than a link (`go`, `nodejs`, `pnpm`, `bun`) get a
   script in `~/.config/shell.d/`.
 - Settings, such as the telemetry switches, go where the tool reads
   them: `~/.claude/settings.json` for Claude Code, for example.
