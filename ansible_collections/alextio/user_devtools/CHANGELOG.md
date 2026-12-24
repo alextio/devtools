@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/alextio/devtools/compare/user_devtools-v0.7.0...user_devtools-v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **user_devtools:** add a bun role ([#73](https://github.com/alextio/devtools/issues/73)) ([9ae9669](https://github.com/alextio/devtools/commit/9ae966971318a4bd04c7863720ef14bec8b5a3a3))
+
 ## [0.7.0](https://github.com/alextio/devtools/compare/user_devtools-v0.6.0...user_devtools-v0.7.0) (2026-12-24)
 
 
