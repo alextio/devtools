@@ -178,6 +178,7 @@ install. The tests in [`molecule/prepare.yml`](https://github.com/alextio/devtoo
 | `kind` | kind | release file |
 | `kubectl` | kubectl | release file |
 | `tofu` | OpenTofu | release file |
+| `tailscale` | Tailscale, optionally its daemon as a user service (Linux) | release file |
 
 ### Languages and runtimes
 
@@ -228,8 +229,10 @@ opinions:
   become unavailable.
 
 Anything else that is a preference (extra packages, plugins, extensions)
-defaults to empty. Services (`orca_service`, `t3code_service`) are off by
-default and listen only on `127.0.0.1` when on.
+defaults to empty. Services (`orca_service`, `t3code_service`,
+`tailscale_service`) are off by default. When on, Orca and T3 Code listen
+only on `127.0.0.1`, and Tailscale waits for a login unless you give it an
+auth key.
 
 ## License
 

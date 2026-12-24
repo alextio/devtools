@@ -30,6 +30,7 @@
     - role: alextio.user_devtools.kind
     - role: alextio.user_devtools.kubectl
     - role: alextio.user_devtools.tofu
+    - role: alextio.user_devtools.tailscale
     - role: alextio.user_devtools.go
     - role: alextio.user_devtools.nodejs
     - role: alextio.user_devtools.pnpm
