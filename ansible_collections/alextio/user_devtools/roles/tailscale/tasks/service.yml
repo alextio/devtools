@@ -1,0 +1,42 @@
+---
+- name: Check lingering
+  ansible.builtin.command: loginctl show-user {{ ansible_facts['user_id'] }} --property=Linger --value
+  register: tailscale_linger
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Without lingering, systemd stops user services when the last session closes.
+- name: Require lingering
+  ansible.builtin.assert:
+    that: tailscale_linger.stdout | trim == 'yes'
+    fail_msg: >-
+      Lingering is off for {{ ansible_facts['user_id'] }}, so tailscaled would stop at logout.
+      Run `sudo loginctl enable-linger {{ ansible_facts['user_id'] }}`.
+    quiet: true
+
+- name: Create the systemd user unit folder
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user"
+    state: directory
+    mode: "0755"
+
+- name: Install tailscaled.service
+  ansible.builtin.template:
+    src: tailscaled.service.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/tailscaled.service"
+    mode: "0644"
+  notify: Restart tailscaled
+
+# In check mode on a fresh host the unit file isn't there yet.
+- name: Enable and start tailscaled.service
+  ansible.builtin.systemd_service:
+    name: tailscaled.service
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Apply pending daemon restarts
+  ansible.builtin.meta: flush_handlers
