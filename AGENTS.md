@@ -70,7 +70,7 @@ sets it in their own inventory.
   each command it installs is on PATH: a link or wrapper in
   `~/.local/bin` is enough. Anything else (a tool's own bin folder, a
   version manager) gets a `~/.config/shell.d/<role>.sh` from the role,
-  like `go`, `nodejs` and `pnpm`. Those files must be POSIX.
+  like `go`, `nodejs`, `pnpm` and `bun`. Those files must be POSIX.
 - **Telemetry off.** Every role turns off the telemetry and error
   reporting of what it installs, with `<role>_privacy_env` in its
   defaults: the tool's own opt-out variables, plus `DO_NOT_TRACK=1` where

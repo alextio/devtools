@@ -1,0 +1,8 @@
+# Managed by Ansible (roles/bun). Global packages' commands. Last on PATH:
+# `bun completions` can put a bunx in there, which would skip the privacy
+# settings of the one in ~/.local/bin.
+export BUN_INSTALL="{{ bun_home }}"
+case ":$PATH:" in
+  *":$BUN_INSTALL/bin:"*) ;;
+  *) export PATH="$PATH:$BUN_INSTALL/bin" ;;
+esac

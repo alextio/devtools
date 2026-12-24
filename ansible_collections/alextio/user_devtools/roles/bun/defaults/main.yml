@@ -1,0 +1,17 @@
+---
+# renovate: datasource=github-releases depName=oven-sh/bun extractVersion=^bun-v(?<version>.+)$
+bun_version: "1.5.0"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+bun_sha256:
+  linux_x86_64: "a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
+  linux_aarch64: "24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
+  darwin_x86_64: "02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5"
+  darwin_arm64: "f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67"
+# BUN_INSTALL. `bun add -g` puts packages here; their commands go in
+# $BUN_INSTALL/bin, which bun.sh puts on PATH. This is bun's own default.
+bun_home: "{{ ansible_facts['env']['HOME'] }}/.bun"
+# Turns off telemetry and the upload of crash reports.
+bun_privacy_env:
+  BUN_ENABLE_CRASH_REPORTING: "0"
+  DO_NOT_TRACK: "1"

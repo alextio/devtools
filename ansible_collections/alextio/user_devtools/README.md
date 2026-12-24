@@ -142,7 +142,7 @@ platform you run it on.
 ## Shell setup
 
 Roles link commands into `~/.local/bin`. Roles that need more than a link
-(`go`, `nodejs`, `pnpm`) write a file to `~/.config/shell.d/<role>.sh`.
+(`go`, `nodejs`, `pnpm`, `bun`) write a file to `~/.config/shell.d/<role>.sh`.
 The collection doesn't touch your rc files, so put these lines in your
 `~/.bashrc` (or the equivalent for your shell):
 
@@ -187,6 +187,7 @@ install. The tests in [`molecule/prepare.yml`](https://github.com/alextio/devtoo
 | `go` | Go | release file |
 | `nodejs` | nvm, Node.js and optional global npm packages | nvm |
 | `pnpm` | pnpm | release file |
+| `bun` | bun and `bunx` | release file |
 | `python` | A uv-managed Python as `python3` | uv |
 | `uv` | uv | release file |
 

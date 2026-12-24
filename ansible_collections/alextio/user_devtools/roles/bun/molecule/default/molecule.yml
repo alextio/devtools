@@ -1,0 +1,5 @@
+---
+# Shared settings are in molecule/base.yml at the root of the repo
+# (`just molecule user_devtools <role>` passes it with `-c`).
+scenario:
+  name: default

@@ -22,6 +22,7 @@
     # - role: alextio.user_devtools.go
     # - role: alextio.user_devtools.nodejs
     # - role: alextio.user_devtools.pnpm
+    # - role: alextio.user_devtools.bun
     # - role: alextio.user_devtools.python
     # - role: alextio.user_devtools.uv
     # - role: alextio.user_devtools.cargo_binstall
