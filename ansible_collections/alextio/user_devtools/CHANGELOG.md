@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/alextio/devtools/compare/user_devtools-v0.6.0...user_devtools-v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **user_devtools:** add a tailscale role ([#70](https://github.com/alextio/devtools/issues/70)) ([02a51de](https://github.com/alextio/devtools/commit/02a51de8b65f0f65d5821cba068fa1d3b0de0622))
+
 ## [0.6.0](https://github.com/alextio/devtools/compare/user_devtools-v0.5.0...user_devtools-v0.6.0) (2026-12-21)
 
 
