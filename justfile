@@ -17,9 +17,9 @@ lint:
     yamllint --strict .
     ansible-lint
 
-# Test a role in Docker: just molecule user_devtools pnpm
+# Test a role in Docker: just molecule user_devtools pnpm. On a Mac, the `macos` scenario runs without Docker.
 molecule collection role scenario="default":
-    cd {{collections}}/{{collection}}/roles/{{role}} && molecule -c {{justfile_directory()}}/molecule/base.yml test -s {{scenario}}
+    cd {{collections}}/{{collection}}/roles/{{role}} && molecule -c {{justfile_directory()}}/molecule/{{ if scenario == "macos" { "macos.yml" } else { "base.yml" } }} test -s {{scenario}}
 
 # Update a release tool and its checksums: just bump helm 3.22.1
 bump role version="" prefix="":

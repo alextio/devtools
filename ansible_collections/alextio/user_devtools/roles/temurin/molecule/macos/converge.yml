@@ -1,0 +1,6 @@
+---
+- name: Converge
+  hosts: all
+  environment: "{{ macos_environment }}"
+  roles:
+    - role: alextio.user_devtools.temurin

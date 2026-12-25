@@ -1,0 +1,10 @@
+---
+- name: Converge
+  hosts: all
+  environment: "{{ macos_environment }}"
+  roles:
+    - role: alextio.user_devtools.android_sdk
+      vars:
+        android_sdk_accept_licenses: true
+        # The same small ones as in the default scenario.
+        android_sdk_packages: [platform-tools, "cmake;3.22.1"]

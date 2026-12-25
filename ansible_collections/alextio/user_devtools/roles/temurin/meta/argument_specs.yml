@@ -1,0 +1,14 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Eclipse Temurin JDK and set JAVA_HOME
+    options:
+      temurin_version:
+        type: str
+        description: Temurin release to install, as <version>+<build>.
+      temurin_sha256:
+        type: dict
+        description: sha256 of the release file per <system>_<architecture>.
+      temurin_privacy_env:
+        type: dict
+        description: Environment the JDK's commands always run with. The JDK sends no telemetry, so it's empty.

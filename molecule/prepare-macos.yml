@@ -1,0 +1,33 @@
+---
+# An empty home folder with the .zshrc that README.md's "Shell setup" asks for
+# (zsh is the default shell on macOS).
+- name: Prepare an empty home folder
+  hosts: all
+  gather_facts: false
+  environment: "{{ macos_environment }}"
+  tasks:
+    - name: Remove the home folder of an earlier run
+      ansible.builtin.file:
+        path: "{{ macos_home }}"
+        state: absent
+
+    - name: Create the home folder
+      ansible.builtin.file:
+        path: "{{ macos_home }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write a minimal .zshrc
+      ansible.builtin.copy:
+        dest: "{{ macos_home }}/.zshrc"
+        mode: "0644"
+        content: |
+          export PATH="$HOME/.local/bin:$PATH"
+          for f in ~/.config/shell.d/*.sh(N); do . "$f"; done; unset f
+
+    # Otherwise the tests could pass here and fail on a stock Mac.
+    - name: Check GNU tar is hidden
+      ansible.builtin.command: which gtar
+      register: prepare_gtar
+      changed_when: false
+      failed_when: prepare_gtar.rc == 0

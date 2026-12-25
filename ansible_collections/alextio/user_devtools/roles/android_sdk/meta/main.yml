@@ -1,0 +1,3 @@
+---
+dependencies:
+  - role: alextio.user_devtools.temurin

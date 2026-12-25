@@ -33,6 +33,7 @@ SHA-256 checksum the role checks before installing it. See below for the full li
 Supported: Debian 13 (trixie), Ubuntu 24.04 (noble), RHEL 9 and newer
 (and its rebuilds, such as Rocky Linux and AlmaLinux) and macOS, on x86_64
 and aarch64 (arm64). Each role has been tested on Debian 13 and Rocky Linux 9.
+CI also tests `release_install`, `temurin` and `android_sdk` on macOS.
 
 Some roles may require the following system packages (using `sudo`):
 
@@ -142,7 +143,8 @@ platform you run it on.
 ## Shell setup
 
 Roles link commands into `~/.local/bin`. Roles that need more than a link
-(`go`, `nodejs`, `pnpm`, `bun`) write a file to `~/.config/shell.d/<role>.sh`.
+(`go`, `nodejs`, `pnpm`, `bun`, `temurin`, `android_sdk`) write a file to
+`~/.config/shell.d/<role>.sh`.
 The collection doesn't touch your rc files, so put these lines in your
 `~/.bashrc` (or the equivalent for your shell):
 
@@ -188,6 +190,7 @@ install. The tests in [`molecule/prepare.yml`](https://github.com/alextio/devtoo
 | `nodejs` | nvm, Node.js and optional global npm packages | nvm |
 | `pnpm` | pnpm | release file |
 | `bun` | bun and `bunx` | release file |
+| `temurin` | The Eclipse Temurin JDK (Java 17) | release file |
 | `python` | A uv-managed Python as `python3` | uv |
 | `uv` | uv | release file |
 
@@ -205,6 +208,7 @@ install. The tests in [`molecule/prepare.yml`](https://github.com/alextio/devtoo
 | `ansible_core` | ansible-core | uv tool |
 | `ansible_lint` | ansible-lint | uv tool |
 | `molecule` | Molecule | uv tool |
+| `android_sdk` | The Android SDK's `sdkmanager` and `avdmanager`, and optional SDK packages (not on Linux arm64) | release file, then `sdkmanager` |
 
 ### Building block
 
@@ -213,7 +217,8 @@ install. The tests in [`molecule/prepare.yml`](https://github.com/alextio/devtoo
 | `release_install` | Any pinned, checksum-verified release file; the release roles above use it | — |
 
 A role that needs another one pulls it in through `meta/main.yml` (the uv
-tools need `uv`, `pi` needs `nodejs`), so you can list a role on its own.
+tools need `uv`, `pi` needs `nodejs`, `android_sdk` needs `temurin`), so you
+can list a role on its own.
 
 ## Defaults
 

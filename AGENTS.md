@@ -28,8 +28,9 @@ role that needs systemd running wraps its tasks in a block tagged
   `CHANGELOG.md` and `roles/<role>/`. Only this folder goes in the
   collection's tarball; `build_ignore` drops the per-role tests.
 - Each role's Molecule scenarios are in `roles/<role>/molecule/<scenario>/`.
-  `molecule/` at the root holds the settings every scenario shares
-  (`base.yml`, `prepare.yml`, `requirements.yml`).
+  `molecule/` at the root holds the settings scenarios share
+  (`base.yml`, `prepare.yml`, `requirements.yml`; `macos.yml` and
+  `prepare-macos.yml` for the `macos` ones).
 - `ansible.cfg`: makes the repo root a collections root, so full role
   names resolve to this checkout for ansible and ansible-lint.
 - `examples/`: `requirements.yml` and the `localhost` playbooks the
@@ -129,8 +130,14 @@ role in `meta/main.yml` (see `pre_commit` → `uv`, `pi` → `nodejs`).
   and verify in a Debian 13 container with systemd, as user `tester`
   (uid 1000) with lingering and the README's shell setup
   (`molecule/prepare.yml`). `MOLECULE_DISTRO=rockylinux9` in front tests
-  on Rocky Linux 9 instead; CI runs every scenario on both.
+  on Rocky Linux 9 instead; CI runs every scenario on both,
+  except the `macos` ones.
   Needs Docker; run `just deps` first.
+- **macOS**: a scenario named `macos` runs on the Mac itself, without
+  Docker, with the settings in `molecule/macos.yml`; CI runs it on a
+  GitHub Mac. Add one to a role that does something different on macOS.
+  Its plays need `environment: "{{ macos_environment }}"`, which hides
+  what GitHub's Macs have and a stock Mac doesn't.
 - **What CI tests.** `scripts/molecule-matrix.sh` picks the scenarios:
   those of the roles a PR changes (any file but `*.md`), plus every role
   that names a changed role by full name (in `import_role`,

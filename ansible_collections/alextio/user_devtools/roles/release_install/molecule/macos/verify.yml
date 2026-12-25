@@ -1,0 +1,16 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  environment: "{{ macos_environment }}"
+  tasks:
+    - name: Run each installed command in an interactive shell
+      ansible.builtin.command: zsh -ic 'hello-{{ item }}'
+      loop: [tar.gz, tar.xz, zip]
+      register: release_install_verify
+      changed_when: false
+      failed_when: "'hello from' not in release_install_verify.stdout"
+
+    - name: Check the wrapper sets the environment
+      ansible.builtin.assert:
+        that: "'GREETING=hi' in release_install_verify.results[2].stdout"

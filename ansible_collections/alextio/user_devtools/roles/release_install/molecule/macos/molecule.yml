@@ -1,0 +1,5 @@
+---
+# Runs on the Mac itself. Shared settings are in molecule/macos.yml at the root
+# of the repo (`just molecule user_devtools release_install macos` passes it with `-c`).
+scenario:
+  name: macos

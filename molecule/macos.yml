@@ -1,0 +1,39 @@
+---
+# Shared Molecule settings for the `macos` scenarios, instead of base.yml.
+# They run on the Mac itself, not in a container:
+#   just molecule user_devtools <role> macos
+# GitHub's Macs have GNU tar (gtar), Java and the Android SDK, which a stock
+# Mac doesn't. Every play sets `environment: "{{ macos_environment }}"`, which
+# hides them: only the system's commands, and an empty home folder.
+dependency:
+  name: galaxy
+  enabled: false
+driver:
+  name: default
+  options:
+    managed: false
+    ansible_connection_options:
+      ansible_connection: local
+platforms:
+  - name: macos
+provisioner:
+  name: ansible
+  env:
+    # As in base.yml.
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../../../../..:${MOLECULE_PROJECT_DIRECTORY}/../../../../../.ansible/collections
+  inventory:
+    group_vars:
+      all:
+        # From the Command Line Tools, as on a Mac without Homebrew.
+        ansible_python_interpreter: /usr/bin/python3
+        macos_home: ${MOLECULE_EPHEMERAL_DIRECTORY}/home
+        macos_environment:
+          HOME: ${MOLECULE_EPHEMERAL_DIRECTORY}/home
+          PATH: /usr/bin:/bin:/usr/sbin:/sbin
+          JAVA_HOME: ""
+          ANDROID_HOME: ""
+          ANDROID_SDK_ROOT: ""
+  playbooks:
+    prepare: ${MOLECULE_PROJECT_DIRECTORY}/../../../../../molecule/prepare-macos.yml
+verifier:
+  name: ansible
