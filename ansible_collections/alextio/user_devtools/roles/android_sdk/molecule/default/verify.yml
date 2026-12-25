@@ -1,0 +1,32 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  become_user: tester
+  gather_facts: false
+  tasks:
+    # As the user logs in: the PATH rule.
+    - name: Check the commands are on PATH in an interactive shell
+      ansible.builtin.command: bash -ic 'command -v {{ item }}'
+      loop: [sdkmanager, avdmanager, adb]
+      changed_when: false
+
+    - name: Check sdkmanager uses ANDROID_HOME
+      ansible.builtin.command: bash -ic 'sdkmanager --list_installed'
+      register: android_sdk_verify_installed
+      changed_when: false
+      failed_when: >-
+        android_sdk_verify_installed.rc != 0
+        or 'cmake;3.22.1' not in android_sdk_verify_installed.stdout
+        or 'platform-tools' not in android_sdk_verify_installed.stdout
+
+    - name: Check avdmanager runs
+      ansible.builtin.command: bash -ic 'avdmanager list target'
+      changed_when: false
+
+    - name: Run the installed programs
+      ansible.builtin.command: bash -ic '{{ item }}'
+      loop:
+        - adb --version
+        - $ANDROID_HOME/cmake/3.22.1/bin/cmake --version
+      changed_when: false

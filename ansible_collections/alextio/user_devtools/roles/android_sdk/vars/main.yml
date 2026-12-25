@@ -1,0 +1,11 @@
+---
+# Derived values; edit defaults/main.yml instead.
+android_sdk_target: "{{ ansible_facts['system'] | lower }}_{{ ansible_facts['architecture'] }}"
+android_sdk_asset: >-
+  {{ {'linux_x86_64': 'linux', 'darwin_x86_64': 'mac_x86_64',
+      'darwin_arm64': 'mac_arm64'}[android_sdk_target] }}
+android_sdk_url: "https://dl.google.com/android/repository/\
+  commandlinetools-{{ android_sdk_asset }}-{{ android_sdk_version }}_latest.zip"
+# The tools take the SDK to be the folder two levels above this one. They're
+# in ~/.local/opt instead, so their wrappers set it.
+android_sdk_toolsdir: "{{ android_sdk_home }}/cmdline-tools/latest"

@@ -1,0 +1,23 @@
+---
+# The command-line tools' build number; 15859902 is release 22.0. Stay on it:
+# from 23.0, sdkmanager runs an `android` launcher that downloads an unpinned
+# "latest" program the first time it's used.
+android_sdk_version: "15859902"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh. Google has no SDK tools for linux_aarch64.
+android_sdk_sha256:
+  linux_x86_64: "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583"
+  darwin_x86_64: "c5a6378ab5cf7e0d5701921405115befff13e9ff7417fb588389338f8bd050f3"
+  darwin_arm64: "835b62a26162b229b441d1f6d4680383815a270809eb33522c0d480fa5002c4e"
+# ANDROID_HOME, where the SDK packages go. These are Android Studio's defaults.
+android_sdk_home: >-
+  {{ ansible_facts['env']['HOME'] }}{{ '/Library/Android/sdk'
+     if ansible_facts['system'] == 'Darwin' else '/Android/Sdk' }}
+# SDK packages to install, as `sdkmanager --list` names them, such as
+# platforms;android-36.
+android_sdk_packages: []
+# Set to true if you accept the packages' licences
+# (https://developer.android.com/studio/terms). Needed to install any.
+android_sdk_accept_licenses: false
+# sdkmanager and avdmanager have no telemetry switch.
+android_sdk_privacy_env: {}

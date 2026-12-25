@@ -1,0 +1,10 @@
+# Managed by Ansible (roles/android_sdk). The Android SDK, and its adb and
+# emulator commands. Last on PATH, so they can't replace a system command.
+export ANDROID_HOME={{ android_sdk_home | quote }}
+for dir in "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator"; do
+  case ":$PATH:" in
+    *":$dir:"*) ;;
+    *) export PATH="$PATH:$dir" ;;
+  esac
+done
+unset dir

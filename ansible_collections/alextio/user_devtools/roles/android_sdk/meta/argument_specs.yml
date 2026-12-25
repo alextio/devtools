@@ -1,0 +1,24 @@
+---
+argument_specs:
+  main:
+    short_description: Install the Android SDK's command-line tools and packages
+    options:
+      android_sdk_version:
+        type: str
+        description: Build number of the command-line tools to install.
+      android_sdk_sha256:
+        type: dict
+        description: sha256 of the command-line tools per <system>_<architecture>.
+      android_sdk_home:
+        type: str
+        description: ANDROID_HOME, where the SDK packages go.
+      android_sdk_packages:
+        type: list
+        elements: str
+        description: SDK packages to install, as sdkmanager names them.
+      android_sdk_accept_licenses:
+        type: bool
+        description: Whether you accept the licences of the packages. Needed to install any.
+      android_sdk_privacy_env:
+        type: dict
+        description: Environment sdkmanager and avdmanager always run with. They have no telemetry switch, so it's empty.

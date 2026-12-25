@@ -1,0 +1,13 @@
+---
+# A JDK 17 release: only its security updates, never a newer Java.
+# renovate: datasource=github-releases depName=adoptium/temurin17-binaries extractVersion=^jdk-(?<version>.+)$
+temurin_version: "17.0.21.1+2"
+# One per <system>_<architecture>, as Ansible reports them. Filled in by
+# scripts/bump-release.sh.
+temurin_sha256:
+  linux_x86_64: "0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4"
+  linux_aarch64: "1d808f4b558e9de63d8ba3ead21ffc8b9de204894eff3c19d52c1480aa17cc58"
+  darwin_x86_64: "63a1469b52a8063a9f70e539f815093f3a33ef71e6f901b5f43545dbe4e72858"
+  darwin_arm64: "2a88ccb044a8fb00957be93245da6357c11b55717511509d147cbcc5d93b2109"
+# The JDK sends no telemetry.
+temurin_privacy_env: {}

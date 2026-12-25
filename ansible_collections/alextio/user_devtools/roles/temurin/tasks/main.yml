@@ -1,0 +1,28 @@
+---
+- name: Install Temurin
+  ansible.builtin.import_role:
+    name: alextio.user_devtools.release_install
+  vars:
+    release_install_name: temurin
+    release_install_version: "{{ temurin_version }}"
+    release_install_url: "{{ temurin_url }}"
+    release_install_sha256: "{{ temurin_sha256[temurin_target] }}"
+    release_install_links:
+      java: "{{ temurin_home_path }}/bin/java"
+      javac: "{{ temurin_home_path }}/bin/javac"
+      jar: "{{ temurin_home_path }}/bin/jar"
+      keytool: "{{ temurin_home_path }}/bin/keytool"
+    release_install_environment: "{{ temurin_privacy_env }}"
+
+- name: Create ~/.config/shell.d
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d"
+    state: directory
+    mode: "0755"
+
+# Gradle and the Android tools look for the JDK here.
+- name: Set JAVA_HOME
+  ansible.builtin.template:
+    src: temurin.sh.j2
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/shell.d/temurin.sh"
+    mode: "0644"
