@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/alextio/devtools/compare/sudo_devtools-v0.3.1...sudo_devtools-v0.4.0) (2026-12-25)
+
+
+### Features
+
+* **sudo_devtools:** support rhel 9 and newer ([#61](https://github.com/alextio/devtools/issues/61)) ([cd7993a](https://github.com/alextio/devtools/commit/cd7993ae106fcc618a02150ef54b60d763fc19af))
+
 ## [0.3.1](https://github.com/alextio/devtools/compare/sudo_devtools-v0.3.0...sudo_devtools-v0.3.1) (2026-12-21)
 
 
