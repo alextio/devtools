@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/alextio/devtools/compare/user_devtools-v0.8.0...user_devtools-v0.9.0) (2026-12-25)
+
+
+### Features
+
+* **user_devtools:** add temurin and android_sdk roles ([#76](https://github.com/alextio/devtools/issues/76)) ([b29743b](https://github.com/alextio/devtools/commit/b29743b267842f3d334f4883adedad69a127ce42))
+
 ## [0.8.0](https://github.com/alextio/devtools/compare/user_devtools-v0.7.0...user_devtools-v0.8.0) (2026-12-24)
 
 
