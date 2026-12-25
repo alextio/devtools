@@ -152,6 +152,8 @@ role was last updated. A role that downloads a release file checks it
 against a SHA-256 checksum stored in the role. The exceptions follow the
 tool's own release channel: `claude_code` and `t3code` run the vendor's
 install script, and `nodejs` installs the current Node.js LTS.
+`android_sdk` pins its command-line tools, but `sdkmanager` downloads the
+SDK packages you list and checks them against Google's checksums.
 Telemetry is off by default, unless the role's README says otherwise.
 
 ### Sudo Devtools
@@ -171,8 +173,9 @@ and install the libraries the per-user tools depend on. For example:
 
 ## Principles
 
-- **Pinned and verified.** Every download has a pinned version and a
-  checksum.
+- **Pinned and verified.** Downloads have a pinned version and a
+  checksum, apart from the exceptions under
+  [User Devtools](#user-devtools).
 - **Telemetry off.** Every role turns it off.
 - **Generic defaults.** Extras such as packages and plugins default to
   none.
@@ -186,7 +189,7 @@ ansible_collections/alextio/
   user_devtools/       galaxy.yml, README.md, CHANGELOG.md, roles/
   sudo_devtools/       galaxy.yml, README.md, CHANGELOG.md, roles/
 examples/              requirements.yml and example playbooks
-molecule/              settings every scenario shares
+molecule/              settings the scenarios share
 scripts/               checksum bumps, commit checks, CI's scenario matrix
 justfile               lint, molecule, bump, build
 ansible.cfg            makes the repo root a collections root

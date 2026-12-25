@@ -33,6 +33,7 @@ SHA-256 checksum the role checks before installing it. See below for the full li
 Supported: Debian 13 (trixie), Ubuntu 24.04 (noble), RHEL 9 and newer
 (and its rebuilds, such as Rocky Linux and AlmaLinux) and macOS, on x86_64
 and aarch64 (arm64). Each role has been tested on Debian 13 and Rocky Linux 9.
+CI also tests `release_install`, `temurin` and `android_sdk` on macOS.
 
 Some roles may require the following system packages (using `sudo`):
 
