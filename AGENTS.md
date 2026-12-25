@@ -131,6 +131,11 @@ role in `meta/main.yml` (see `pre_commit` → `uv`, `pi` → `nodejs`).
   (`molecule/prepare.yml`). `MOLECULE_DISTRO=rockylinux9` in front tests
   on Rocky Linux 9 instead; CI runs every scenario on both.
   Needs Docker; run `just deps` first.
+- **macOS**: a scenario named `macos` runs on the Mac itself, without
+  Docker, with the settings in `molecule/macos.yml`; CI runs it on a
+  GitHub Mac. Add one to a role that does something different on macOS.
+  Its plays need `environment: "{{ macos_environment }}"`, which hides
+  what GitHub's Macs have and a stock Mac doesn't.
 - **What CI tests.** `scripts/molecule-matrix.sh` picks the scenarios:
   those of the roles a PR changes (any file but `*.md`), plus every role
   that names a changed role by full name (in `import_role`,

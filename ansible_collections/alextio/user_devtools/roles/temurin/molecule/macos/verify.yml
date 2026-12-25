@@ -1,0 +1,37 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  environment: "{{ macos_environment }}"
+  tasks:
+    # macOS has its own /usr/bin/java, which only finds system-wide JDKs.
+    - name: Check the commands are the role's
+      ansible.builtin.command: zsh -ic 'command -v {{ item }}'
+      loop: [java, javac, jar, keytool]
+      register: temurin_verify_commands
+      changed_when: false
+      failed_when: temurin_verify_commands.stdout != macos_home ~ '/.local/bin/' ~ item
+
+    - name: Check JAVA_HOME is the role's Java 17 JDK
+      # $JAVA_HOME is for zsh: Ansible would fill in the test environment's empty one.
+      ansible.builtin.command:
+        cmd: zsh -ic 'echo "$JAVA_HOME" && "$JAVA_HOME/bin/javac" -version'
+        expand_argument_vars: false
+      register: temurin_verify_home
+      changed_when: false
+      failed_when: >-
+        not temurin_verify_home.stdout.startswith(macos_home ~ '/.local/opt/temurin/')
+        or 'javac 17.' not in temurin_verify_home.stdout
+
+    - name: Write a Java program
+      ansible.builtin.copy:
+        content: |
+          class Hello { public static void main(String[] a) { System.out.println("hello"); } }
+        dest: "{{ macos_home }}/Hello.java"
+        mode: "0644"
+
+    - name: Compile and run it
+      ansible.builtin.command: zsh -ic 'cd && javac Hello.java && java -cp . Hello'
+      register: temurin_verify_hello
+      changed_when: false
+      failed_when: "'hello' not in temurin_verify_hello.stdout"

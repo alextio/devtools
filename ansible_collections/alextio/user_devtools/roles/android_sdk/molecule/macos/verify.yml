@@ -1,0 +1,34 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  environment: "{{ macos_environment }}"
+  tasks:
+    - name: Check ANDROID_HOME is in the test's home folder
+      # $ANDROID_HOME is for zsh: Ansible would fill in the test environment's empty one.
+      ansible.builtin.command:
+        cmd: zsh -ic 'echo "$ANDROID_HOME"'
+        expand_argument_vars: false
+      register: android_sdk_verify_home
+      changed_when: false
+      failed_when: android_sdk_verify_home.stdout != macos_home ~ '/Library/Android/sdk'
+
+    - name: Check sdkmanager uses ANDROID_HOME
+      ansible.builtin.command: zsh -ic 'sdkmanager --list_installed'
+      register: android_sdk_verify_installed
+      changed_when: false
+      failed_when: >-
+        android_sdk_verify_installed.rc != 0
+        or 'cmake;3.22.1' not in android_sdk_verify_installed.stdout
+        or 'platform-tools' not in android_sdk_verify_installed.stdout
+
+    - name: Run avdmanager and the installed programs
+      # $ANDROID_HOME is for zsh: Ansible would fill in the test environment's empty one.
+      ansible.builtin.command:
+        cmd: zsh -ic '{{ item }}'
+        expand_argument_vars: false
+      loop:
+        - avdmanager list target
+        - adb --version
+        - $ANDROID_HOME/cmake/3.22.1/bin/cmake --version
+      changed_when: false

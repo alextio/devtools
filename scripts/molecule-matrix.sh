@@ -2,8 +2,10 @@
 # Usage: scripts/molecule-matrix.sh [<base>]
 #
 # Prints the Molecule scenarios CI should run, as a JSON array of
-# {collection, role, scenario, distro}: one entry per distro the
-# collection supports (MOLECULE_DISTRO in molecule/base.yml). Explains its choice on stderr.
+# {collection, role, scenario, distro, runner, config}: one entry per distro
+# the collection supports (MOLECULE_DISTRO in molecule/base.yml), or a single
+# one on a Mac for a scenario named `macos`. runner is the GitHub runner, config
+# the shared settings in molecule/. Explains its choice on stderr.
 #
 # With no <base>, every scenario. With a <base> commit, only the scenarios
 # of roles changed since <base> (files other than *.md under
@@ -21,6 +23,7 @@ shared='^(molecule/|ansible\.cfg$|\.github/workflows/ci\.yml$|scripts/molecule-m
 declare -A selected=()
 # The distros each collection's scenarios run on.
 declare -A distros=([user_devtools]="debian13 rockylinux9" [sudo_devtools]="debian13 rockylinux9")
+macos_runner=macos-15
 
 select_all() {
   local dir
@@ -75,10 +78,14 @@ for dir in "${!selected[@]}"; do
   for f in "$dir"/molecule/*/molecule.yml; do
     [[ -f $f ]] || continue
     IFS=/ read -r _ _ collection _ role _ scenario _ <<< "$f"
-    for distro in ${distros[$collection]:-debian13}; do
+    runner=ubuntu-latest config=base.yml scenario_distros=${distros[$collection]:-debian13}
+    if [[ $scenario == macos ]]; then
+      runner=$macos_runner config=macos.yml scenario_distros=$macos_runner
+    fi
+    for distro in $scenario_distros; do
       jq -cn --arg collection "$collection" --arg role "$role" --arg scenario "$scenario" \
-        --arg distro "$distro" \
-        '{collection: $collection, role: $role, scenario: $scenario, distro: $distro}'
+        --arg distro "$distro" --arg runner "$runner" --arg config "$config" \
+        '{collection: $collection, role: $role, scenario: $scenario, distro: $distro, runner: $runner, config: $config}'
     done
   done
 done | jq -cs 'sort_by(.collection, .role, .scenario, .distro)'

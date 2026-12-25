@@ -1,0 +1,57 @@
+---
+# Installs a small archive of each format, made here, so the test needs no
+# network.
+- name: Converge
+  hosts: all
+  environment: "{{ macos_environment }}"
+  vars:
+    archives: "{{ macos_home }}/archives"
+  pre_tasks:
+    - name: Create a folder to archive
+      ansible.builtin.file:
+        path: "{{ archives }}/hello/bin"
+        state: directory
+        mode: "0755"
+
+    - name: Write the program to install
+      ansible.builtin.copy:
+        content: |
+          #!/bin/sh
+          echo "hello from $0, GREETING=$GREETING"
+        dest: "{{ archives }}/hello/bin/hello"
+        mode: "0755"
+
+    - name: Make an archive of each format
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+            import shutil
+            for format in ("gztar", "xztar", "zip"):
+                shutil.make_archive("hello", format, ".", "hello")
+        chdir: "{{ archives }}"
+        creates: "{{ archives }}/hello.zip"
+
+    - name: Read their checksums
+      ansible.builtin.stat:
+        path: "{{ archives }}/hello.{{ item }}"
+        checksum_algorithm: sha256
+      loop: [tar.gz, tar.xz, zip]
+      register: release_install_archives
+  tasks:
+    - name: Install each archive
+      ansible.builtin.include_role:
+        name: alextio.user_devtools.release_install
+      vars:
+        release_install_name: "hello-{{ archive.item }}"
+        release_install_version: "1.0"
+        release_install_url: "file://{{ archives }}/hello.{{ archive.item }}"
+        release_install_sha256: "{{ archive.stat.checksum }}"
+        release_install_links: "{{ {'hello-' ~ archive.item: 'hello/bin/hello'} }}"
+        # A wrapper script for one of them, links for the others.
+        release_install_environment: "{{ {'GREETING': 'hi'} if archive.item == 'zip' else {} }}"
+      loop: "{{ release_install_archives.results }}"
+      loop_control:
+        loop_var: archive
+        label: "{{ archive.item }}"

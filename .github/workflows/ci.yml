@@ -83,7 +83,8 @@ jobs:
             echo "::endgroup::"
           done
 
-  # The scenarios to run, as [{collection, role, scenario}]: those of the
+  # The scenarios to run, as [{collection, role, scenario, distro, runner,
+  # config}] (`macos` scenarios run on a Mac): those of the
   # roles changed since the PR's base (or the previous main), and of the
   # roles that use them; every scenario when the shared test setup changed
   # or on a manual run.
@@ -115,7 +116,7 @@ jobs:
   molecule:
     needs: scenarios
     if: needs.scenarios.outputs.matrix != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -133,7 +134,7 @@ jobs:
         working-directory: ansible_collections/alextio/${{ matrix.collection }}/roles/${{ matrix.role }}
         env:
           MOLECULE_DISTRO: ${{ matrix.distro }}
-        run: molecule -c "$GITHUB_WORKSPACE/molecule/base.yml" test -s ${{ matrix.scenario }}
+        run: molecule -c "$GITHUB_WORKSPACE/molecule/${{ matrix.config }}" test -s ${{ matrix.scenario }}
 
   # The one Molecule check the ruleset requires. Passes when every selected
   # scenario passed, or when the change selected none.
