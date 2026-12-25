@@ -160,31 +160,28 @@ role in `meta/main.yml` (see `pre_commit` → `uv`, `pi` → `nodejs`).
   example in `<!-- x-release-please-start-version -->` and
   `<!-- x-release-please-end -->`, so each release PR bumps the pin.
 
-## Sessions, commits and pull requests
+## Commits and pull requests
 
-- **One session works on one issue** of this repo. Branch off `main` as
-  `<type>/<N>-<slug>`. When a request falls outside the issue, say so and
-  offer to open a new issue instead of doing it in the same session.
-- **Commits** follow Conventional Commits, without emoji:
-  `<type>(<scope>): <summary>`, type one of `feat`, `fix`, `refactor`,
-  `style`, `docs`, `test`, `perf`, `ci`, `chore`; lowercase after the
-  colon, no period, at most 72 characters (aim for 50). The body says
-  why. `scripts/check-commit-msg.sh` checks the summary on commit and on
-  the PR title: squash merges use the title, and release-please reads it
-  for the version and changelog. No `Co-Authored-By` or other AI
-  attribution.
-- **Install the hooks** once: `pre-commit install`.
+How to run a session, name branches, write commits and open issues and
+PRs comes from [alextio/my-agent-rules](https://github.com/alextio/my-agent-rules),
+which is installed on each machine. If those rules aren't loaded in your
+session, say so before you start. Only what is specific to this repo is
+here.
+
+- **Commit types:** `feat`, `fix`, `refactor`, `style`, `docs`, `test`,
+  `perf`, `ci`, `chore`. `scripts/check-commit-msg.sh` checks the summary
+  on commit and on the PR title: squash merges use the title, and
+  release-please reads it for the version and changelog.
+- **Install the hooks** once: `pre-commit install`. gitleaks runs on
+  commit and in CI.
 - **Merging.** `main` takes changes only through a PR, squash-merged.
   Agents may merge, preferably by turning on auto-merge (squash), once
   `lint`, `gitleaks`, `build`, `molecule-ok` and `pr-title` pass.
   That includes release PRs from release-please
   (`chore(main): release <collection> …`, opened by the alextio-runners
   App), but only through auto-merge: merging one publishes to Galaxy,
-  and a published version can't be replaced. Never merge through
-  `gh api`. The PR body names its issue (`Closes #N`, or
-  `Closes alextio/my-homelab#N` for an issue tracked in the homelab).
+  and a published version can't be replaced.
 - **Which repo:** an issue that only changes this repo is opened here.
   The homelab tracks only work that also changes it, such as bumping
   the collection pin or a change across both repos; only those PRs say
   `Closes alextio/my-homelab#N`.
-- **Never commit secrets.** gitleaks runs on commit and in CI.
