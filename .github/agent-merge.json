@@ -1,0 +1,4 @@
+{
+  "agents_may_merge": true,
+  "release_bots": ["app/alextio-runners"]
+}
