@@ -138,6 +138,13 @@ role in `meta/main.yml` (see `pre_commit` → `uv`, `pi` → `nodejs`).
   `molecule/`, `ansible.cfg`, `ci.yml` or the script runs every
   scenario, and so does running the `ci` workflow by hand. A role that
   depends on another must name it by full name, or CI won't retest it.
+- **Don't rerun tests that passed.** Every push to a PR reruns all the
+  scenarios its whole diff selects, even if the push only changes docs.
+  If a job failed for a reason outside the code (no runner, a network
+  error), rerun only the failed jobs: `gh run rerun <run-id> --failed`.
+  Put docs edits the PR doesn't need in a separate PR. If a push would
+  restart Molecule tests that already passed, other than to fix a
+  failure, ask the user first.
 - `just build [collection]`: the collection tarball, as CI builds it, in
   `.ansible/build/`. CI's `build` job builds every collection and runs
   `galaxy-importer` on each, the checks Galaxy runs on publish.
