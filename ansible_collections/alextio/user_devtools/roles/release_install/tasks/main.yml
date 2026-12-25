@@ -1,7 +1,7 @@
 ---
 # Installs one release file into <root>/<name>/<version>, checks its sha256,
 # puts its commands in ~/.local/bin and removes older versions. Needs no sudo
-# and no unzip or xz: .zip and .tar.xz are unpacked with the host's Python.
+# and no tar, unzip or xz: archives are unpacked with the host's Python.
 - name: Check whether this version is installed, {{ release_install_name ~ ' ' ~ release_install_version }}
   ansible.builtin.stat:
     path: "{{ release_install_marker }}"
@@ -33,14 +33,8 @@
       delay: 5
       when: not ansible_check_mode
 
-    - name: Unpack the .tar.gz
-      ansible.builtin.unarchive:
-        src: "{{ release_install_part }}/download"
-        dest: "{{ release_install_part }}/root"
-        remote_src: true
-      when: release_install_kind == 'tar.gz' and not ansible_check_mode
-
-    - name: Unpack the .zip or .tar.xz with the host's Python
+    # Not with unarchive: it needs GNU tar, and macOS has BSD tar.
+    - name: Unpack the archive with the host's Python
       ansible.builtin.command:
         argv:
           - "{{ ansible_facts['python']['executable'] }}"
@@ -50,7 +44,7 @@
           - "{{ release_install_part }}/download"
           - "{{ release_install_part }}/root"
       changed_when: true
-      when: release_install_kind in ['zip', 'tar.xz'] and not ansible_check_mode
+      when: release_install_kind != 'binary' and not ansible_check_mode
 
     # zipfile drops the file modes.
     - name: Make the commands executable

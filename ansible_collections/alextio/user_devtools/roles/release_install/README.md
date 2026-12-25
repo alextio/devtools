@@ -13,8 +13,8 @@ tool the collection has no role for.
 
 ## Requirements
 
-- Linux or macOS. `tar` for .tar.gz files; .zip and .tar.xz files are
-  unpacked with the host's Python.
+- Linux or macOS. Archives are unpacked with the host's Python, so no `tar`,
+  `unzip` or `xz` is needed.
 - No `become`: run the play as the user who gets the tool.
 
 ## Role variables
