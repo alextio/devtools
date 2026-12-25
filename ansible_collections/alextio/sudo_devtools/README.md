@@ -74,7 +74,7 @@ devbox/
 ---
 collections:
   - name: alextio.sudo_devtools
-    version: 0.3.1
+    version: 0.4.0
 ```
 <!-- x-release-please-end -->
 
